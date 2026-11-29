@@ -4,10 +4,15 @@ import csv
 from pathlib import Path 
 from simulator import generate_machine_readings, get_critical_machines
 from storage import save_machine_readings
-
-
+from database import (
+    initialize_database,
+    save_readings_to_database,
+    get_database_history
+)
 #variable to hold the list of machines
 app = FastAPI()
+
+initialize_database()
 
 readings = generate_machine_readings()
 
@@ -65,6 +70,7 @@ def refresh_machine_readings():
 
     # Save the new readings to the CSV file
     save_machine_readings(readings)
+    save_readings_to_database(readings)
 
     # Return the updated readings
     return readings
@@ -90,6 +96,12 @@ def get_machine_summary():
         "warning": warning,
         "critical": critical 
     }
+
+
+# Retrieve historical machine readings stored in the SQLite database
+@app.get("/machines/history/database")
+def get_machine_database_history():
+    return get_database_history()
 
 
 #function to return the details of a specific machine by its ID

@@ -21,7 +21,7 @@ def initialize_database():
             )
         """)
 
-#contians any machine readings        
+#contians any machine readings stored      
 def save_readings_to_database(machines):
     with sqlite3.connect(DB_PATH) as connection:
         cursor = connection.cursor()
@@ -38,18 +38,21 @@ def save_readings_to_database(machines):
             ))
 
 
+# Query SQLite and return historical machine readings as dictionaries
+def get_database_history():
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.row_factory = sqlite3.Row
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT id, machine_id, machine_name,
+                   temperature, status, recorded_at
+            FROM machine_readings
+            ORDER BY id DESC
+        """)
+        #convert the results into dictionaries
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
 if __name__ == "__main__":
     initialize_database()
-
-    test_machines = [
-        {
-            "id": 1,
-            "name": "Laser Welder",
-            "temperature": 95,
-            "status": "WARNING"
-        }
-    ]
-
-    save_readings_to_database(test_machines)
-    print("Test reading saved successfully.")
-
+    print("Database initialized successfully.")
