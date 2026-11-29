@@ -11,3 +11,6 @@ Machine ID,Machine Name,Temperature,Status
 1,Laser Welder,94,WARNING
 2,Conveyor,108,CRITICAL
 3,Cooling System,110,CRITICAL
+1,Laser Welder,95,WARNING
+2,Conveyor,107,CRITICAL
+3,Cooling System,84,WARNING

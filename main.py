@@ -69,7 +69,29 @@ def refresh_machine_readings():
     # Return the updated readings
     return readings
 
-      
+
+#Count the machine status
+@app.get("/machines/summary")
+def get_machine_summary():
+    normal = 0
+    warning = 0
+    critical = 0
+
+    for machine in readings:
+        if machine["status"] == "NORMAL":
+            normal += 1
+        elif machine["status"] == "WARNING":
+            warning += 1
+        elif machine["status"] == "CRITICAL":
+            critical += 1
+    return {
+        "total_machines": len(readings),
+        "normal": normal,
+        "warning": warning,
+        "critical": critical 
+    }
+
+
 #function to return the details of a specific machine by its ID
 @app.get("/machines/{machine_id}")
 def get_machine_by_id(machine_id: int):
@@ -83,13 +105,5 @@ def get_machine_by_id(machine_id: int):
         detail="Machine not found"
 )
 
-#Count the machine status
-@app.get("/machines/summary")
-def get_machine_summary():
-    normal = 0
-    warning = 0
-    critical = 0
 
-for machine in readings:
-    pass
-    pass
+    
