@@ -92,4 +92,4 @@ def get_machine_summary():
 
 for machine in readings:
     pass
-
+    pass
