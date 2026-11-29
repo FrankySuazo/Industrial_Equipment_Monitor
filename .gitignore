@@ -2,7 +2,7 @@
 .venv/
 venv/
 
-# Python cache
+# Python cache files
 __pycache__/
 *.pyc
 
@@ -16,8 +16,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Testing and build artifacts
-.pytest_cache/
-dist/
-build/
-*.egg-info/
+# Local database files
+*.db
+*.sqlite3
