@@ -72,6 +72,59 @@ def inspect_csv_history():
         print(f"First record: {rows[0]}")
 
 
+# Import historical CSV readings into SQLite only once
+def migrate_csv_to_database():
+    csv_path = Path(__file__).resolve().parent / "machine_readings.csv"
+
+    if not csv_path.exists():
+        print("No CSV file found.")
+        return
+
+    with open(csv_path, "r", newline="") as file:
+        rows = list(csv.DictReader(file))
+
+    with sqlite3.connect(DB_PATH) as connection:
+        cursor = connection.cursor()
+
+        # Track completed migrations
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS migrations (
+                name TEXT PRIMARY KEY
+            )
+        """)
+
+        migration_name = "initial_csv_history"
+
+        cursor.execute(
+            "SELECT name FROM migrations WHERE name = ?",
+            (migration_name,)
+        )
+
+        if cursor.fetchone():
+            print("CSV history has already been migrated.")
+            return
+
+        # Insert historical readings without inventing timestamps
+        for row in rows:
+            cursor.execute("""
+                INSERT INTO machine_readings
+                (machine_id, machine_name, temperature, status, recorded_at)
+                VALUES (?, ?, ?, ?, NULL)
+            """, (
+                int(row["Machine ID"]),
+                row["Machine Name"],
+                int(row["Temperature"]),
+                row["Status"]
+            ))
+
+        # Mark the migration complete in the same transaction
+        cursor.execute(
+            "INSERT INTO migrations (name) VALUES (?)",
+            (migration_name,)
+        )
+
+    print(f"Successfully migrated {len(rows)} CSV records.")
+
 if __name__ == "__main__":
     initialize_database()
-    inspect_csv_history()
+    migrate_csv_to_database()
