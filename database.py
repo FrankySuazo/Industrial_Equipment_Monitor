@@ -1,6 +1,7 @@
 #Import with Python's built-in library for working with SQLite databases
 import sqlite3
 from pathlib import Path
+import csv
 
 
 #The database location:
@@ -53,6 +54,24 @@ def get_database_history():
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
 
+
+def inspect_csv_history():
+    csv_path = Path(__file__).parent / "machine_readings.csv"
+
+    if not csv_path.exists():
+        print("No csv history file found.")
+        return
+    with open(csv_path,"r", newline="") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
+
+    print(f"CSV records found: {len(rows)}")
+    print(f"CSV columns: {reader.fieldnames}")
+
+    if rows:
+        print(f"First record: {rows[0]}")
+
+
 if __name__ == "__main__":
     initialize_database()
-    print("Database initialized successfully.")
+    inspect_csv_history()

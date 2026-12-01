@@ -1,9 +1,6 @@
 #import FastAPI and the generate_machine_readings function from the simulator module
 from fastapi import FastAPI, HTTPException
-import csv
-from pathlib import Path 
 from simulator import generate_machine_readings, get_critical_machines
-from storage import save_machine_readings
 from database import (
     initialize_database,
     save_readings_to_database,
@@ -27,31 +24,10 @@ def get_machines():
     return readings
 
 
-#function to return the history of machine readings from the CSV file
+# Retrieve historical machine readings from SQLite
 @app.get("/machines/history")
 def get_machine_history():
-    csv_path = Path(__file__).resolve().parent / "machine_readings.csv"
-
-    if not csv_path.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Machine history file not found"
-        )
-
-    history = []
-
-    with open(csv_path, "r", newline="") as file:
-        reader = csv.DictReader(file)
-
-        for row in reader:
-            history.append({
-                "id": int(row["Machine ID"]),
-                "name": row["Machine Name"],
-                "temperature": int(row["Temperature"]),
-                "status": row["Status"]
-            })
-
-    return history
+    return get_database_history()
 
 
 #function to return the list of machines that are in a critical state
@@ -68,8 +44,7 @@ def refresh_machine_readings():
     # Generate new machine temperatures
     readings = generate_machine_readings()
 
-    # Save the new readings to the CSV file
-    save_machine_readings(readings)
+    # Save updated readings to the SQLite database
     save_readings_to_database(readings)
 
     # Return the updated readings
@@ -96,12 +71,6 @@ def get_machine_summary():
         "warning": warning,
         "critical": critical 
     }
-
-
-# Retrieve historical machine readings stored in the SQLite database
-@app.get("/machines/history/database")
-def get_machine_database_history():
-    return get_database_history()
 
 
 #function to return the details of a specific machine by its ID
