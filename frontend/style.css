@@ -55,3 +55,26 @@ button:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Layout for individual machine cards */
+#machine-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Individual machine card styling */
+.machine-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.machine-card h3 {
+  margin-top: 0;
+}
+
+.machine-card p {
+  margin-bottom: 8px;
+}
