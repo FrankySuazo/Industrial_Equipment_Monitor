@@ -6,11 +6,28 @@ from database import (
     save_readings_to_database,
     get_database_history
 )
-#variable to hold the list of machines
+from fastapi.middleware.cors import CORSMiddleware
+
+
+# Create the FastAPI application
 app = FastAPI()
 
+
+# Allow the local HTML dashboard to access the API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["null"],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+
+# Initialize the SQLite database
 initialize_database()
 
+
+# Generate the initial machine readings
 readings = generate_machine_readings()
 
 

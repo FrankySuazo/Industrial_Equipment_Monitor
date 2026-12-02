@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Industrial Equipment Monitor</title>
+
+    <!-- Connect the CSS stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Dashboard heading -->
+    <header>
+      <h1>Industrial Equipment Monitor</h1>
+      <p>Real-time machine monitoring dashboard</p>
+    </header>
+
+    <!-- Display overall machine statistics -->
+    <main>
+      <section id="summary">
+        <h2>Machine Summary</h2>
+
+        <div class="summary-cards">
+          <div class="card">
+            <h3>Total Machines</h3>
+            <p id="total-machines">0</p>
+          </div>
+
+          <div class="card">
+            <h3>Normal</h3>
+            <p id="normal-count">0</p>
+          </div>
+
+          <div class="card">
+            <h3>Warning</h3>
+            <p id="warning-count">0</p>
+          </div>
+
+          <div class="card">
+            <h3>Critical</h3>
+            <p id="critical-count">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Individual machine information -->
+      <section id="machines">
+        <h2>Machine Status</h2>
+
+        <div id="machine-list">
+          <!-- JavaScript will insert machine data here -->
+        </div>
+      </section>
+
+      <!-- Button for requesting new readings -->
+      <section id="controls">
+        <button id="refresh-button" type="button">
+          Refresh Machine Readings
+        </button>
+      </section>
+    </main>
+
+    <!-- Connect JavaScript -->
+    <script src="script.js"></script>
+  </body>
+</html>
