@@ -125,6 +125,28 @@ def migrate_csv_to_database():
 
     print(f"Successfully migrated {len(rows)} CSV records.")
 
+
+# Display the total number of stored readings and migrated CSV records
+def verify_database_migration():
+    with sqlite3.connect(DB_PATH) as connection:
+        cursor = connection.cursor()
+
+        cursor.execute("SELECT COUNT(*) FROM machine_readings")
+        total_records = cursor.fetchone()[0]
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM machine_readings
+            WHERE recorded_at IS NULL
+        """)
+        migrated_records = cursor.fetchone()[0]
+
+        print(f"Total database records: {total_records}")
+        print(f"Historical CSV records: {migrated_records}")
+
+
 if __name__ == "__main__":
     initialize_database()
     migrate_csv_to_database()
+    verify_database_migration()
+    
