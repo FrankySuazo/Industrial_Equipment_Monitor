@@ -18,12 +18,12 @@ A Python-based industrial equipment monitoring application designed to simulate 
 - **Language:** Python
 - **Backend:** FastAPI
 - **API Server:** Uvicorn
-- **Data Storage:** CSV
+- **Database:** SQLite
+- **Data Storage:** SQLite (primary), CSV (legacy backup)
 - **Version Control:** Git and GitHub
 
 **Planned:**
 
-- **Database:** SQLite
 - **Frontend:** HTML, CSS, JavaScript
 - **Visualization:** Web-based monitoring dashboard
 
