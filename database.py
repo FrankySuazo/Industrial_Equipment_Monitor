@@ -146,7 +146,8 @@ def verify_database_migration():
 
 
 if __name__ == "__main__":
+    # Initialize the SQLite database when this file runs directly
     initialize_database()
-    migrate_csv_to_database()
-    verify_database_migration()
+    print("Database initialized successfully.")
     
+
