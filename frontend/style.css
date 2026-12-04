@@ -152,22 +152,92 @@ button:hover {
 
 /* Historical machine readings */
 #history {
-    margin-top: 30px;
-    overflow-x: auto;
+  margin-top: 30px;
+  overflow-x: auto;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: white;
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
 }
 
-th, td {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid #e5e7eb;
+th,
+td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 th {
-    background-color: #e2e8f0;
+  background-color: #e2e8f0;
+}
+
+/* Keep dashboard content centered on larger screens */
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Align the header with the dashboard content */
+header {
+  max-width: 1200px;
+  margin: 0 auto 30px;
+}
+
+/* Improve summary card responsiveness */
+.summary-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Improve card spacing and typography */
+.card h3 {
+  color: #475569;
+  font-size: 15px;
+}
+
+.card p {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+/* Add hover feedback to machine cards */
+.machine-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.machine-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* Improve table readability */
+#history tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+#history tbody tr:hover {
+  background-color: #eff6ff;
+}
+
+/* Style the disabled refresh button */
+button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 800px) {
+  .summary-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
 }

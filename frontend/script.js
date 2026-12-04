@@ -72,11 +72,14 @@ async function loadMachines() {
 /* Generate new readings and update the dashboard */
 async function refreshMachines() {
   const button = document.getElementById("refresh-button");
+  const message = document.getElementById("refresh-message");
 
   try {
     // Prevent repeated clicks while the request is running
     button.disabled = true;
     button.textContent = "Refreshing...";
+    message.textContent = "Updating machine readings...";
+    message.textContent = "Machine readings updated successfully.";
 
     // Request new machine readings from FastAPI
     const response = await fetch(`${API_URL}/machines/refresh`, {
@@ -93,7 +96,7 @@ async function refreshMachines() {
     await loadMachineHistory();
   } catch (error) {
     console.error("Failed to refresh machines:", error);
-    alert("Unable to refresh machine readings.");
+    message.textContent = "Unable to refresh machine readings.";
   } finally {
     button.disabled = false;
     button.textContent = "Refresh Machine Readings";
@@ -144,42 +147,41 @@ async function loadMachines() {
 
 // Retrieve historical readings from the SQLite database
 async function loadMachineHistory() {
-    try {
-        const response = await fetch(`${API_URL}/machines/history`);
+  try {
+    const response = await fetch(`${API_URL}/machines/history`);
 
-        if (!response.ok) {
-            throw new Error(`HTTP error: ${response.status}`);
-        }
-
-        const history = await response.json();
-        const tableBody = document.getElementById("history-table");
-
-        // Remove previous rows before displaying updated history
-        tableBody.innerHTML = "";
-
-        // Display the 10 most recently inserted readings
-        history.slice(0, 10).forEach(record => {
-            const row = document.createElement("tr");
-
-            const values = [
-                record.machine_name,
-                `${record.temperature}°F`,
-                record.status,
-                record.recorded_at ?? "Unknown"
-            ];
-
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            tableBody.appendChild(row);
-        });
-
-    } catch (error) {
-        console.error("Failed to load machine history:", error);
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
     }
+
+    const history = await response.json();
+    const tableBody = document.getElementById("history-table");
+
+    // Remove previous rows before displaying updated history
+    tableBody.innerHTML = "";
+
+    // Display the 10 most recently inserted readings
+    history.slice(0, 10).forEach((record) => {
+      const row = document.createElement("tr");
+
+      const values = [
+        record.machine_name,
+        `${record.temperature}°F`,
+        record.status,
+        record.recorded_at ?? "Unknown",
+      ];
+
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      tableBody.appendChild(row);
+    });
+  } catch (error) {
+    console.error("Failed to load machine history:", error);
+  }
 }
 
 // Load the summary when the page opens

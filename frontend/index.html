@@ -50,25 +50,25 @@
         <h2>Machine Status</h2>
 
         <!-- Display historical machine readings from SQLite -->
-      <section id="history">
+        <section id="history">
           <h2>Machine History</h2>
 
           <table>
-              <thead>
-                  <tr>
-                      <th>Machine</th>
-                      <th>Temperature</th>
-                      <th>Status</th>
-                      <th>Recorded At</th>
-                  </tr>
-              </thead>
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Temperature</th>
+                <th>Status</th>
+                <th>Recorded At</th>
+              </tr>
+            </thead>
 
-              <tbody id="history-table">
-                  <!-- JavaScript will insert historical readings here -->
-              </tbody>
+            <tbody id="history-table">
+              <!-- JavaScript will insert historical readings here -->
+            </tbody>
           </table>
-      </section>
-      
+        </section>
+
         <div id="machine-list">
           <!-- JavaScript will insert machine data here -->
         </div>
@@ -79,6 +79,7 @@
         <button id="refresh-button" type="button">
           Refresh Machine Readings
         </button>
+        <p id="refresh-message" role="status" aria-live="polite"></p>
       </section>
     </main>
 
