@@ -78,3 +78,96 @@ button:hover {
 .machine-card p {
   margin-bottom: 8px;
 }
+
+/* Layout for individual machine cards */
+#machine-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* Individual machine card styling */
+.machine-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.machine-card h3 {
+  margin-top: 0;
+}
+
+.machine-card p {
+  margin-bottom: 8px;
+}
+
+/* Shared styling for all machine statuses */
+.status {
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* Machine operating normally */
+.status.normal {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Machine requires attention */
+.status.warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* Machine is in critical condition */
+.status.critical {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.status {
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.status.normal {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status.warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status.critical {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Historical machine readings */
+#history {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background-color: #e2e8f0;
+}

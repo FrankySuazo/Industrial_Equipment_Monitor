@@ -21,51 +21,174 @@ async function loadMachineSummary() {
   }
 }
 
+/* Retrieve and display individual machine readings */
+async function loadMachines() {
+  try {
+    const response = await fetch(`${API_URL}/machines`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const machines = await response.json();
+
+    // Find the HTML container for machine information
+    const machineList = document.getElementById("machine-list");
+
+    // Clear previous readings to prevent duplicate cards
+    machineList.innerHTML = "";
+
+    // Create a card for each machine
+    machines.forEach((machine) => {
+      const card = document.createElement("div");
+      card.className = "machine-card";
+
+      const name = document.createElement("h3");
+      name.textContent = machine.name;
+
+      const temperature = document.createElement("p");
+      temperature.textContent = `Temperature: ${machine.temperature}°F`;
+
+      const status = document.createElement("p");
+      status.textContent = `Status: ${machine.status}`;
+
+      // Apply a CSS class based on the machine's current status
+      status.className = `status ${machine.status.toLowerCase()}`;
+
+      // Apply a CSS class based on the machine's status
+      status.className = `status ${machine.status.toLowerCase()}`;
+
+      // Add the machine details to the card
+      card.append(name, temperature, status);
+
+      // Add the completed card to the dashboard
+      machineList.appendChild(card);
+    });
+  } catch (error) {
+    console.error("Failed to load machines:", error);
+  }
+}
+
+/* Generate new readings and update the dashboard */
+async function refreshMachines() {
+  const button = document.getElementById("refresh-button");
+
+  try {
+    // Prevent repeated clicks while the request is running
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    // Request new machine readings from FastAPI
+    const response = await fetch(`${API_URL}/machines/refresh`, {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    // Reload the dashboard with updated machine readings
+    await loadMachineSummary();
+    await loadMachines();
+    await loadMachineHistory();
+  } catch (error) {
+    console.error("Failed to refresh machines:", error);
+    alert("Unable to refresh machine readings.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh Machine Readings";
+  }
+}
 
 /* Retrieve and display individual machine readings */
 async function loadMachines() {
+  try {
+    const response = await fetch(`${API_URL}/machines`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const machines = await response.json();
+
+    // Find the HTML container for machine information
+    const machineList = document.getElementById("machine-list");
+
+    // Clear previous readings to prevent duplicate cards
+    machineList.innerHTML = "";
+
+    // Create a card for each machine
+    machines.forEach((machine) => {
+      const card = document.createElement("div");
+      card.className = "machine-card";
+
+      const name = document.createElement("h3");
+      name.textContent = machine.name;
+
+      const temperature = document.createElement("p");
+      temperature.textContent = `Temperature: ${machine.temperature}°F`;
+
+      const status = document.createElement("p");
+      status.textContent = `Status: ${machine.status}`;
+
+      // Add the machine details to the card
+      card.append(name, temperature, status);
+
+      // Add the completed card to the dashboard
+      machineList.appendChild(card);
+    });
+  } catch (error) {
+    console.error("Failed to load machines:", error);
+  }
+}
+
+// Retrieve historical readings from the SQLite database
+async function loadMachineHistory() {
     try {
-        const response = await fetch(`${API_URL}/machines`);
+        const response = await fetch(`${API_URL}/machines/history`);
 
         if (!response.ok) {
             throw new Error(`HTTP error: ${response.status}`);
         }
 
-        const machines = await response.json();
+        const history = await response.json();
+        const tableBody = document.getElementById("history-table");
 
-        // Find the HTML container for machine information
-        const machineList = document.getElementById("machine-list");
+        // Remove previous rows before displaying updated history
+        tableBody.innerHTML = "";
 
-        // Clear previous readings to prevent duplicate cards
-        machineList.innerHTML = "";
+        // Display the 10 most recently inserted readings
+        history.slice(0, 10).forEach(record => {
+            const row = document.createElement("tr");
 
-        // Create a card for each machine
-        machines.forEach(machine => {
-            const card = document.createElement("div");
-            card.className = "machine-card";
+            const values = [
+                record.machine_name,
+                `${record.temperature}°F`,
+                record.status,
+                record.recorded_at ?? "Unknown"
+            ];
 
-            const name = document.createElement("h3");
-            name.textContent = machine.name;
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
 
-            const temperature = document.createElement("p");
-            temperature.textContent = `Temperature: ${machine.temperature}°F`;
-
-            const status = document.createElement("p");
-            status.textContent = `Status: ${machine.status}`;
-
-            // Add the machine details to the card
-            card.append(name, temperature, status);
-
-            // Add the completed card to the dashboard
-            machineList.appendChild(card);
+            tableBody.appendChild(row);
         });
 
     } catch (error) {
-        console.error("Failed to load machines:", error);
+        console.error("Failed to load machine history:", error);
     }
 }
-
 
 // Load the summary when the page opens
 loadMachineSummary();
 loadMachines();
+loadMachines();
+loadMachineHistory();
+
+// Refresh machine readings when tghe button is clicked
+document
+  .getElementById("refresh-button")
+  .addEventListener("click", refreshMachines);
