@@ -27,3 +27,35 @@ def test_get_machines():
 
     assert isinstance(machines, list)
     assert len(machines) == 3
+
+
+# Verify the summary counts match the current machine readings
+def test_machine_summary():
+    response = client.get("/machines/summary")
+
+    assert response.status_code == 200
+
+    summary = response.json()
+
+    # Verify the expected summary fields exist
+    assert "total_machines" in summary
+    assert "normal" in summary
+    assert "warning" in summary
+    assert "critical" in summary
+
+    # The total must equal the sum of all status categories
+    total_statuses = (
+        summary["normal"]
+        + summary["warning"]
+        + summary["critical"]
+    )
+
+    assert summary["total_machines"] == total_statuses
+    assert summary["total_machines"] == 3
+
+
+# Verify an unknown machine ID returns HTTP 404
+def test_invalid_machine_id():
+    response = client.get("/machines/999")
+
+    assert response.status_code == 404
