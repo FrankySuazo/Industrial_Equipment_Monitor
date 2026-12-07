@@ -53,18 +53,29 @@ def get_critical_machine_readings():
     return get_critical_machines(readings)
 
 
-#----------------- coment to be determined
+
+# Generate new machine readings and save them safely
 @app.post("/machines/refresh")
 def refresh_machine_readings():
     global readings
 
-    # Generate new machine temperatures
-    readings = generate_machine_readings()
+    # Generate new readings without changing the current data
+    new_readings = generate_machine_readings()
 
-    # Save updated readings to the SQLite database
-    save_readings_to_database(readings)
+    try:
+        # Save the readings before updating application state
+        save_readings_to_database(new_readings)
 
-    # Return the updated readings
+    except Exception:
+        # Return an API error without exposing database details
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save machine readings."
+        )
+
+    # Update the current readings only after saving succeeds
+    readings = new_readings
+
     return readings
 
 

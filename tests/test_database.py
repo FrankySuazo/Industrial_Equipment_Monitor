@@ -82,3 +82,36 @@ def test_saved_readings_match_api(tmp_path, monkeypatch):
         assert saved[1] == machine["name"]
         assert saved[2] == machine["temperature"]
         assert saved[3] == machine["status"]
+
+
+# Verify that a database failure does not change current readings
+def test_refresh_database_failure(monkeypatch):
+    import main
+
+    # Save the readings currently held in memory
+    original_readings = main.readings
+
+    # Simulate a database failure
+    def fake_database_failure(machines):
+        raise sqlite3.OperationalError("Simulated database failure")
+
+    # Replace the database-saving function temporarily
+    monkeypatch.setattr(
+        main,
+        "save_readings_to_database",
+        fake_database_failure
+    )
+
+    # Attempt to refresh the machines
+    with TestClient(app) as client:
+        response = client.post("/machines/refresh")
+
+    # Verify the API reports a server error
+    assert response.status_code == 500
+
+    assert response.json()["detail"] == (
+        "Unable to save machine readings."
+    )
+
+    # Verify the previous readings were preserved
+    assert main.readings == original_readings
