@@ -39,3 +39,46 @@ def test_refresh_saves_to_database(tmp_path, monkeypatch):
 
     # Each refresh should save three machine readings
     assert saved_records == 3
+
+
+# Verify that SQLite stores the same readings returned by the API
+def test_saved_readings_match_api(tmp_path, monkeypatch):
+
+    # Create an isolated database for this test
+    test_db = tmp_path / "test_readings.db"
+    monkeypatch.setattr(database, "DB_PATH", test_db)
+
+    # Initialize the database tables
+    database.initialize_database()
+
+    # Generate and save new readings through FastAPI
+    with TestClient(app) as client:
+        response = client.post("/machines/refresh")
+
+    assert response.status_code == 200
+
+    # Get the readings returned by the API
+    api_readings = response.json()
+
+    # Retrieve the saved readings from SQLite
+    with sqlite3.connect(test_db) as connection:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT machine_id, machine_name, temperature, status
+            FROM machine_readings
+            ORDER BY machine_id
+        """)
+
+        saved_readings = cursor.fetchall()
+
+    # Compare each API reading against its saved database record
+    api_readings.sort(key=lambda machine: machine["id"])
+
+    assert len(saved_readings) == len(api_readings)
+
+    for saved, machine in zip(saved_readings, api_readings):
+        assert saved[0] == machine["id"]
+        assert saved[1] == machine["name"]
+        assert saved[2] == machine["temperature"]
+        assert saved[3] == machine["status"]
