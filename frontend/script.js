@@ -17,7 +17,8 @@ async function loadMachineSummary() {
     document.getElementById("warning-count").textContent = data.warning;
     document.getElementById("critical-count").textContent = data.critical;
   } catch (error) {
-    console.error("Failed to load machine summary:", error);
+    console.error("Failed to load machines:", error);
+    throw error;
   }
 }
 
@@ -66,41 +67,52 @@ async function loadMachines() {
     });
   } catch (error) {
     console.error("Failed to load machines:", error);
+    throw error;
   }
 }
 
-/* Generate new readings and update the dashboard */
+
+/* Refresh machine readings and handle API failures */
 async function refreshMachines() {
-  const button = document.getElementById("refresh-button");
-  const message = document.getElementById("refresh-message");
+    const button = document.getElementById("refresh-button");
+    const message = document.getElementById("refresh-message");
 
-  try {
-    // Prevent repeated clicks while the request is running
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-    message.textContent = "Updating machine readings...";
-    message.textContent = "Machine readings updated successfully.";
+    try {
+        // Disable button while refreshing
+        button.disabled = true;
+        button.textContent = "Refreshing...";
+        message.textContent = "Updating machine readings...";
 
-    // Request new machine readings from FastAPI
-    const response = await fetch(`${API_URL}/machines/refresh`, {
-      method: "POST",
-    });
+        // Request new readings from FastAPI
+        const response = await fetch(`${API_URL}/machines/refresh`, {
+            method: "POST"
+        });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
+        if (!response.ok) {
+            throw new Error(`Refresh failed: HTTP ${response.status}`);
+        }
+
+        // Reload all dashboard data
+        await Promise.all([
+            loadMachineSummary(),
+            loadMachines(),
+            loadMachineHistory()
+        ]);
+
+        // Display success only after all requests succeed
+        message.textContent = "Machine readings updated successfully.";
+
+    } catch (error) {
+        console.error("Dashboard refresh failed:", error);
+
+        message.textContent =
+            "Unable to update the dashboard. Please try again.";
+
+    } finally {
+        // Restore button regardless of success or failure
+        button.disabled = false;
+        button.textContent = "Refresh Machine Readings";
     }
-
-    // Reload the dashboard with updated machine readings
-    await loadMachineSummary();
-    await loadMachines();
-    await loadMachineHistory();
-  } catch (error) {
-    console.error("Failed to refresh machines:", error);
-    message.textContent = "Unable to refresh machine readings.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Refresh Machine Readings";
-  }
 }
 
 /* Retrieve and display individual machine readings */
@@ -180,15 +192,18 @@ async function loadMachineHistory() {
       tableBody.appendChild(row);
     });
   } catch (error) {
-    console.error("Failed to load machine history:", error);
+    console.error("Failed to load machines:", error);
+    throw error;
   }
 }
 
 // Load the summary when the page opens
-loadMachineSummary();
-loadMachines();
-loadMachines();
-loadMachineHistory();
+await Promise.all([
+    loadMachineSummary(),
+    loadMachines(),
+    loadMachines(),
+    loadMachineHistory(),
+]);
 
 // Refresh machine readings when tghe button is clicked
 document
