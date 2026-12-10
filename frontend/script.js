@@ -53,9 +53,6 @@ async function loadMachines() {
       const status = document.createElement("p");
       status.textContent = `Status: ${machine.status}`;
 
-      // Apply a CSS class based on the machine's current status
-      status.className = `status ${machine.status.toLowerCase()}`;
-
       // Apply a CSS class based on the machine's status
       status.className = `status ${machine.status.toLowerCase()}`;
 
@@ -71,89 +68,43 @@ async function loadMachines() {
   }
 }
 
-
 /* Refresh machine readings and handle API failures */
 async function refreshMachines() {
-    const button = document.getElementById("refresh-button");
-    const message = document.getElementById("refresh-message");
+  const button = document.getElementById("refresh-button");
+  const message = document.getElementById("refresh-message");
 
-    try {
-        // Disable button while refreshing
-        button.disabled = true;
-        button.textContent = "Refreshing...";
-        message.textContent = "Updating machine readings...";
-
-        // Request new readings from FastAPI
-        const response = await fetch(`${API_URL}/machines/refresh`, {
-            method: "POST"
-        });
-
-        if (!response.ok) {
-            throw new Error(`Refresh failed: HTTP ${response.status}`);
-        }
-
-        // Reload all dashboard data
-        await Promise.all([
-            loadMachineSummary(),
-            loadMachines(),
-            loadMachineHistory()
-        ]);
-
-        // Display success only after all requests succeed
-        message.textContent = "Machine readings updated successfully.";
-
-    } catch (error) {
-        console.error("Dashboard refresh failed:", error);
-
-        message.textContent =
-            "Unable to update the dashboard. Please try again.";
-
-    } finally {
-        // Restore button regardless of success or failure
-        button.disabled = false;
-        button.textContent = "Refresh Machine Readings";
-    }
-}
-
-/* Retrieve and display individual machine readings */
-async function loadMachines() {
   try {
-    const response = await fetch(`${API_URL}/machines`);
+    // Disable button while refreshing
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+    message.textContent = "Updating machine readings...";
+
+    // Request new readings from FastAPI
+    const response = await fetch(`${API_URL}/machines/refresh`, {
+      method: "POST",
+    });
 
     if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
+      throw new Error(`Refresh failed: HTTP ${response.status}`);
     }
 
-    const machines = await response.json();
+    // Reload all dashboard data
+    await Promise.all([
+      loadMachineSummary(),
+      loadMachines(),
+      loadMachineHistory(),
+    ]);
 
-    // Find the HTML container for machine information
-    const machineList = document.getElementById("machine-list");
-
-    // Clear previous readings to prevent duplicate cards
-    machineList.innerHTML = "";
-
-    // Create a card for each machine
-    machines.forEach((machine) => {
-      const card = document.createElement("div");
-      card.className = "machine-card";
-
-      const name = document.createElement("h3");
-      name.textContent = machine.name;
-
-      const temperature = document.createElement("p");
-      temperature.textContent = `Temperature: ${machine.temperature}°F`;
-
-      const status = document.createElement("p");
-      status.textContent = `Status: ${machine.status}`;
-
-      // Add the machine details to the card
-      card.append(name, temperature, status);
-
-      // Add the completed card to the dashboard
-      machineList.appendChild(card);
-    });
+    // Display success only after all requests succeed
+    message.textContent = "Machine readings updated successfully.";
   } catch (error) {
-    console.error("Failed to load machines:", error);
+    console.error("Dashboard refresh failed:", error);
+
+    message.textContent = "Unable to update the dashboard. Please try again.";
+  } finally {
+    // Restore button regardless of success or failure
+    button.disabled = false;
+    button.textContent = "Refresh Machine Readings";
   }
 }
 
@@ -197,15 +148,9 @@ async function loadMachineHistory() {
   }
 }
 
-// Load the summary when the page opens
-await Promise.all([
-    loadMachineSummary(),
-    loadMachines(),
-    loadMachines(),
-    loadMachineHistory(),
-]);
-
-// Refresh machine readings when tghe button is clicked
-document
-  .getElementById("refresh-button")
-  .addEventListener("click", refreshMachines);
+/// Load dashboard data when the page opens
+Promise.all([loadMachineSummary(), loadMachines(), loadMachineHistory()]).catch(
+  (error) => {
+    console.error("Failed to initialize dashboard:", error);
+  },
+);
