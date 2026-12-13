@@ -148,6 +148,10 @@ async function loadMachineHistory() {
   }
 }
 
+// Run refreshMachines() when the Refresh button is clicked
+document.getElementById("refresh-button")
+    .addEventListener("click", refreshMachines);
+
 /// Load dashboard data when the page opens
 Promise.all([loadMachineSummary(), loadMachines(), loadMachineHistory()]).catch(
   (error) => {
