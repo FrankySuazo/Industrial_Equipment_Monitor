@@ -4,84 +4,178 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Industrial Equipment Monitor</title>
+    <title>Industrial Equipment Monitor | Control Center</title>
 
     <!-- Connect the CSS stylesheet -->
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
-    <!-- Dashboard heading -->
-    <header>
-      <h1>Industrial Equipment Monitor</h1>
-      <p>Real-time machine monitoring dashboard</p>
-    </header>
+    <div class="dashboard-layout">
+      <!-- Sidebar navigation -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">IM</div>
 
-    <!-- Display overall machine statistics -->
-    <main>
-      <section id="summary">
-        <h2>Machine Summary</h2>
-
-        <div class="summary-cards">
-          <div class="card">
-            <h3>Total Machines</h3>
-            <p id="total-machines">0</p>
-          </div>
-
-          <div class="card">
-            <h3>Normal</h3>
-            <p id="normal-count">0</p>
-          </div>
-
-          <div class="card">
-            <h3>Warning</h3>
-            <p id="warning-count">0</p>
-          </div>
-
-          <div class="card">
-            <h3>Critical</h3>
-            <p id="critical-count">0</p>
+          <div>
+            <h2>Industrial Monitor</h2>
+            <p>Control Center</p>
           </div>
         </div>
-      </section>
 
-      <!-- Individual machine information -->
-      <section id="machines">
-        <h2>Machine Status</h2>
+        <p class="nav-label">WORKSPACE</p>
 
-        <!-- Display historical machine readings from SQLite -->
-        <section id="history">
-          <h2>Machine History</h2>
+        <nav class="navigation" aria-label="Dashboard navigation">
+          <a href="#summary">Overview</a>
+          <a href="#machines">Equipment</a>
+          <a href="#trends">Temperature Trends</a>
+          <a href="#alerts">Equipment Alerts</a>
+          <a href="#history">Reading History</a>
+        </nav>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Machine</th>
-                <th>Temperature</th>
-                <th>Status</th>
-                <th>Recorded At</th>
-              </tr>
-            </thead>
+        <div class="sidebar-footer">
+          <span class="simulation-indicator"></span>
+          <p>Simulation Mode</p>
+          <small>Industrial Monitor v1.0</small>
+        </div>
+      </aside>
 
-            <tbody id="history-table">
-              <!-- JavaScript will insert historical readings here -->
-            </tbody>
-          </table>
+      <!-- Main dashboard -->
+      <main class="dashboard-main">
+        <!-- Dashboard header -->
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">OPERATIONS / OVERVIEW</p>
+            <h1>Equipment Overview</h1>
+            <p>Monitor equipment health and temperature readings.</p>
+          </div>
+
+          <!-- Refresh controls -->
+          <section id="controls">
+            <button id="refresh-button" type="button">
+              Refresh Machine Readings
+            </button>
+
+            <p id="refresh-message" role="status" aria-live="polite"></p>
+          </section>
+        </header>
+
+        <!-- Overall machine statistics -->
+        <section id="summary">
+          <div class="section-heading">
+            <h2>System Overview</h2>
+            <p>Current equipment health summary</p>
+          </div>
+
+          <div class="summary-cards">
+            <div class="card summary-card total-card">
+              <span class="card-label">EQUIPMENT</span>
+              <h3>Total Machines</h3>
+              <p id="total-machines">0</p>
+              <small>Monitored equipment</small>
+            </div>
+
+            <div class="card summary-card normal-card">
+              <span class="card-label">HEALTHY</span>
+              <h3>Normal</h3>
+              <p id="normal-count">0</p>
+              <small>Operating within limits</small>
+            </div>
+
+            <div class="card summary-card warning-card">
+              <span class="card-label">ATTENTION</span>
+              <h3>Warning</h3>
+              <p id="warning-count">0</p>
+              <small>Elevated temperature</small>
+            </div>
+
+            <div class="card summary-card critical-card">
+              <span class="card-label">CRITICAL</span>
+              <h3>Critical</h3>
+              <p id="critical-count">0</p>
+              <small>Immediate attention</small>
+            </div>
+          </div>
         </section>
 
-        <div id="machine-list">
-          <!-- JavaScript will insert machine data here -->
-        </div>
-      </section>
+        <!-- Individual machine information -->
+        <section id="machines" class="dashboard-section">
+          <div class="section-heading">
+            <h2>Equipment Status</h2>
+            <p>Individual machine health and temperature</p>
+          </div>
 
-      <!-- Button for requesting new readings -->
-      <section id="controls">
-        <button id="refresh-button" type="button">
-          Refresh Machine Readings
-        </button>
-        <p id="refresh-message" role="status" aria-live="polite"></p>
-      </section>
-    </main>
+          <div id="machine-list">
+            <!-- JavaScript inserts machine cards here -->
+          </div>
+        </section>
+
+        <!-- Temperature chart and equipment alerts -->
+        <div class="analytics-grid">
+          <section id="trends" class="dashboard-panel">
+            <div class="section-heading">
+              <h2>Temperature Trends</h2>
+              <p>Historical equipment temperature readings</p>
+            </div>
+
+            <div class="chart-container">
+              <canvas
+                id="temperature-chart"
+                aria-label="Historical machine temperature chart"
+                role="img"
+              >
+              </canvas>
+            </div>
+
+            <p class="panel-note">
+              Temperature data is measured in Fahrenheit (°F).
+            </p>
+          </section>
+
+          <section id="alerts" class="dashboard-panel">
+            <div class="section-heading">
+              <h2>Equipment Alerts</h2>
+              <p>Machines requiring attention</p>
+            </div>
+
+            <div id="alert-list">
+              <p>Alert monitoring not initialized.</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Historical machine readings from SQLite -->
+        <section id="history" class="dashboard-panel">
+          <div class="section-heading">
+            <h2>Reading History</h2>
+            <p>Recent machine readings stored in the database</p>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Machine</th>
+                  <th>Temperature</th>
+                  <th>Status</th>
+                  <th>Recorded At</th>
+                </tr>
+              </thead>
+
+              <tbody id="history-table">
+                <!-- JavaScript inserts historical readings here -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Dashboard footer -->
+        <footer class="dashboard-footer">
+          <p>Industrial Equipment Monitor | Portfolio Project</p>
+          <p>Powered by Python, FastAPI and SQLite</p>
+        </footer>
+      </main>
+    </div>
 
     <!-- Connect JavaScript -->
     <script src="script.js"></script>

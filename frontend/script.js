@@ -39,27 +39,105 @@ async function loadMachines() {
     // Clear previous readings to prevent duplicate cards
     machineList.innerHTML = "";
 
+    // Equipment icons
+    const machineIcons = {
+      "Laser Welder": "⚡",
+      "Conveyor": "⚙",
+      "Cooling System": "❄",
+    };
+
     // Create a card for each machine
     machines.forEach((machine) => {
       const card = document.createElement("div");
       card.className = "machine-card";
 
+      // Apply machine status to the entire card
+      card.classList.add(machine.status.toLowerCase());
+
+      // Create the machine header
+      const header = document.createElement("div");
+      header.className = "machine-header";
+
+      // Equipment icon
+      const icon = document.createElement("span");
+      icon.className = "machine-icon";
+      icon.textContent = machineIcons[machine.name] || "⚙";
+      icon.setAttribute("aria-hidden", "true");
+
+      // Machine identification number
+      const machineId = document.createElement("span");
+      machineId.className = "machine-id";
+      machineId.textContent =
+        `MACHINE #${String(machine.id).padStart(3, "0")}`;
+
+      header.append(icon, machineId);
+
+      // Machine name
       const name = document.createElement("h3");
       name.textContent = machine.name;
 
-      const temperature = document.createElement("p");
-      temperature.textContent = `Temperature: ${machine.temperature}°F`;
+      // Temperature label
+      const temperatureLabel = document.createElement("span");
+      temperatureLabel.className = "temperature-label";
+      temperatureLabel.textContent = "CURRENT TEMPERATURE";
 
+      // Temperature value
+      const temperature = document.createElement("div");
+      temperature.className = "temperature-value";
+      temperature.textContent = `${machine.temperature}°F`;
+
+      // Calculate gauge percentage
+      const minTemperature = 60;
+      const maxTemperature = 110;
+
+      const percentage = Math.min(
+        100,
+        Math.max(
+          0,
+          ((machine.temperature - minTemperature) /
+            (maxTemperature - minTemperature)) * 100
+        )
+      );
+
+      // Create temperature gauge
+      const gauge = document.createElement("div");
+      gauge.className = "temperature-gauge";
+      gauge.setAttribute("aria-hidden", "true");
+
+      // Create gauge fill
+      const gaugeFill = document.createElement("div");
+      gaugeFill.className = "gauge-fill";
+      gaugeFill.style.width = `${percentage}%`;
+
+      gauge.appendChild(gaugeFill);
+
+      // Create temperature scale
+      const scale = document.createElement("div");
+      scale.className = "temperature-scale";
+
+      [60, 80, 100, 110].forEach((value) => {
+        const label = document.createElement("span");
+        label.textContent = `${value}°`;
+        scale.appendChild(label);
+      });
+
+      // Create machine status
       const status = document.createElement("p");
-      status.textContent = `Status: ${machine.status}`;
-
-      // Apply a CSS class based on the machine's status
+      status.textContent = machine.status;
       status.className = `status ${machine.status.toLowerCase()}`;
 
-      // Add the machine details to the card
-      card.append(name, temperature, status);
+      // Assemble the completed machine card
+      card.append(
+        header,
+        name,
+        temperatureLabel,
+        temperature,
+        gauge,
+        scale,
+        status
+      );
 
-      // Add the completed card to the dashboard
+      // Add the card to the dashboard
       machineList.appendChild(card);
     });
   } catch (error) {

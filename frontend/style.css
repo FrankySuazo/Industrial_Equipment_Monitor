@@ -1,243 +1,513 @@
-/* Global page styling */
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f6f9;
-  color: #222;
+/* =========================================
+   1. GLOBAL DESIGN VARIABLES
+   ========================================= */
+
+:root {
+  --background: #0b1120;
+  --sidebar: #0f172a;
+  --surface: #162235;
+  --surface-hover: #1e2e45;
+  --border: #263449;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+
+  --accent: #38bdf8;
+  --normal: #34d399;
+  --warning: #fbbf24;
+  --critical: #fb7185;
+
+  --radius: 12px;
+}
+
+/* =========================================
+   2. GLOBAL RESET
+   ========================================= */
+
+* {
+  box-sizing: border-box;
   margin: 0;
-  padding: 20px;
+  padding: 0;
 }
 
-/* Dashboard header */
-header {
-  text-align: center;
-  margin-bottom: 30px;
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
-/* Summary card layout */
-.summary-cards {
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: var(--background);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* =========================================
+   3. MAIN DASHBOARD LAYOUT
+   ========================================= */
+
+.dashboard-layout {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.dashboard-main {
+  padding: 32px;
+  min-width: 0;
+}
+
+.dashboard-main > section,
+.analytics-grid {
+  margin-bottom: 32px;
+}
+
+/* =========================================
+   4. SIDEBAR AND NAVIGATION
+   ========================================= */
+
+.sidebar {
+  background-color: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+
+  display: flex;
+  flex-direction: column;
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+/* Brand and logo */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+}
+
+.brand h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.brand p {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Navigation label */
+
+.nav-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+/* Navigation links */
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navigation a {
+  display: block;
+  padding: 12px 14px;
+
+  color: var(--text-secondary);
+  font-size: 14px;
+  border-radius: 8px;
+
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.navigation a:hover,
+.navigation a:focus-visible {
+  background-color: var(--surface-hover);
+  color: var(--accent);
+}
+
+/* Sidebar footer */
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-footer p {
+  display: inline;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.sidebar-footer small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* Simulation status indicator */
+
+.simulation-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+
+  background-color: var(--accent);
+  border-radius: 50%;
+  margin-right: 6px;
+
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* =========================================
+   5. DASHBOARD HEADER AND CONTROLS
+   ========================================= */
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 20px;
+
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
 }
 
-/* Individual summary cards */
-.card {
-  background-color: white;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
 }
 
-/* Machine status section */
-#machines {
-  margin-top: 30px;
+.dashboard-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-header p:not(.eyebrow) {
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 /* Refresh button */
-button {
-  background-color: #2563eb;
-  color: white;
-  border: none;
+
+#refresh-button {
+  background: linear-gradient(135deg, #0369a1, #0284c7);
+  color: #ffffff;
+
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
   padding: 12px 20px;
-  border-radius: 6px;
+
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  margin-top: 20px;
-}
 
-button:hover {
-  background-color: #1d4ed8;
-}
-
-/* Adapt summary cards to smaller screens */
-@media (max-width: 700px) {
-  .summary-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Layout for individual machine cards */
-#machine-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-/* Individual machine card styling */
-.machine-card {
-  background-color: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.machine-card h3 {
-  margin-top: 0;
-}
-
-.machine-card p {
-  margin-bottom: 8px;
-}
-
-/* Layout for individual machine cards */
-#machine-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-/* Individual machine card styling */
-.machine-card {
-  background-color: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.machine-card h3 {
-  margin-top: 0;
-}
-
-.machine-card p {
-  margin-bottom: 8px;
-}
-
-/* Shared styling for all machine statuses */
-.status {
-  font-weight: bold;
-  padding: 8px 12px;
-  border-radius: 6px;
-  display: inline-block;
-}
-
-/* Machine operating normally */
-.status.normal {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-/* Machine requires attention */
-.status.warning {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-/* Machine is in critical condition */
-.status.critical {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.status {
-  font-weight: bold;
-  padding: 8px 12px;
-  border-radius: 6px;
-  display: inline-block;
-}
-
-.status.normal {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-.status.warning {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-.status.critical {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-/* Historical machine readings */
-#history {
-  margin-top: 30px;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: white;
-}
-
-th,
-td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-th {
-  background-color: #e2e8f0;
-}
-
-/* Keep dashboard content centered on larger screens */
-main {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-/* Align the header with the dashboard content */
-header {
-  max-width: 1200px;
-  margin: 0 auto 30px;
-}
-
-/* Improve summary card responsiveness */
-.summary-cards {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-/* Improve card spacing and typography */
-.card h3 {
-  color: #475569;
-  font-size: 15px;
-}
-
-.card p {
-  font-size: 28px;
-  font-weight: bold;
-  margin-bottom: 0;
-}
-
-/* Add hover feedback to machine cards */
-.machine-card {
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
 }
 
-.machine-card:hover {
+#refresh-button:hover:not(:disabled) {
+  background: #0284c7;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+  transform: translateY(-2px);
+}
+
+#refresh-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#refresh-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+#refresh-message {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* Section headings */
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.section-heading p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* =========================================
+   6. SYSTEM OVERVIEW CARDS
+   ========================================= */
+
+/* Arrange summary cards in a grid */
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Individual card appearance */
+
+.summary-card {
+  position: relative;
+  overflow: hidden;
+
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+/* Assign individual accent colors */
+
+.total-card {
+  --card-accent: var(--accent);
+}
+
+.normal-card {
+  --card-accent: var(--normal);
+}
+
+.warning-card {
+  --card-accent: var(--warning);
+}
+
+.critical-card {
+  --card-accent: var(--critical);
+}
+
+/* Colored line at the top of each card */
+
+.summary-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+
+  background-color: var(--card-accent);
+}
+
+/* Card hover animation */
+
+.summary-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+  border-color: var(--card-accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
-/* Improve table readability */
-#history tbody tr:nth-child(even) {
-  background-color: #f8fafc;
+/* Card typography */
+
+.card-label {
+  color: var(--card-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
 }
 
-#history tbody tr:hover {
-  background-color: #eff6ff;
+.summary-card h3 {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 10px;
 }
 
-/* Style the disabled refresh button */
-button:disabled {
-  background-color: #94a3b8;
-  cursor: not-allowed;
+.summary-card p {
+  color: var(--card-accent);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Responsive layout for smaller screens */
-@media (max-width: 800px) {
+.summary-card small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* Responsive layout for smaller windows */
+
+@media (max-width: 1200px) {
   .summary-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 480px) {
-  .summary-cards {
+/* =========================================
+   7. EQUIPMENT STATUS CARDS
+   ========================================= */
+
+/* Arrange machine cards in a grid */
+
+#machine-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Individual machine card */
+
+#machine-list > div {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+/* Machine card hover effect */
+
+#machine-list > div:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Machine name */
+
+#machine-list h3 {
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* Machine information */
+
+#machine-list p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+/* =========================================
+   8. MACHINE STATUS INDICATORS
+   ========================================= */
+
+#machine-list .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 12px;
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Circular status indicator */
+
+.status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Normal status */
+
+#machine-list .status.normal {
+  color: var(--normal);
+  background-color: rgba(52, 211, 153, 0.1);
+}
+
+/* Warning status */
+
+#machine-list .status.warning {
+  color: var(--warning);
+  background-color: rgba(251, 191, 36, 0.1);
+}
+
+/* Critical status */
+
+#machine-list .status.critical {
+  color: var(--critical);
+  background-color: rgba(251, 113, 133, 0.1);
+}
+
+/* Responsive equipment layout */
+
+@media (max-width: 1200px) {
+  #machine-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  #machine-list {
     grid-template-columns: 1fr;
   }
 }
