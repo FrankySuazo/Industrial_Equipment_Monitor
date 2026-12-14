@@ -511,3 +511,147 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   9. EQUIPMENT TEMPERATURE GAUGES
+   ========================================= */
+
+/* Assign colors based on machine status */
+
+.machine-card.normal {
+  --machine-accent: var(--normal);
+}
+
+.machine-card.warning {
+  --machine-accent: var(--warning);
+}
+
+.machine-card.critical {
+  --machine-accent: var(--critical);
+}
+
+/* Machine header */
+
+.machine-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Equipment icon */
+
+.machine-icon {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  background-color: var(--surface-hover);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  font-size: 22px;
+}
+
+/* Machine identification number */
+
+.machine-id {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* Temperature label */
+
+.temperature-label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  margin-top: 20px;
+}
+
+/* Large temperature display */
+
+.temperature-value {
+  color: var(--machine-accent);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 16px;
+}
+
+/* Temperature gauge background */
+
+.temperature-gauge {
+  width: 100%;
+  height: 8px;
+
+  background-color: var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Dynamic temperature gauge fill */
+
+.gauge-fill {
+  height: 100%;
+  background-color: var(--machine-accent);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* Temperature scale */
+
+.temperature-scale {
+  position: relative;
+  height: 24px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.temperature-scale span {
+  position: absolute;
+}
+
+/* Position labels according to temperature range */
+
+.temperature-scale span:nth-child(1) {
+  left: 0;
+}
+
+.temperature-scale span:nth-child(2) {
+  left: 40%;
+  transform: translateX(-50%);
+}
+
+.temperature-scale span:nth-child(3) {
+  left: 80%;
+  transform: translateX(-50%);
+}
+
+.temperature-scale span:nth-child(4) {
+  right: 0;
+}
+
+/* Status badge spacing */
+
+#machine-list .status {
+  margin-bottom: 0;
+}
+
+/* Highlight machine health when hovering */
+
+#machine-list .machine-card:hover {
+  border-color: var(--machine-accent);
+}
