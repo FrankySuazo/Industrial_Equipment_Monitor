@@ -655,3 +655,54 @@ a {
 #machine-list .machine-card:hover {
   border-color: var(--machine-accent);
 }
+
+/* =========================================
+   10. ANALYTICS PANELS
+   ========================================= */
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Shared panel appearance */
+
+.dashboard-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Temperature chart container */
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  margin-top: 20px;
+}
+
+/* Chart canvas */
+
+#temperature-chart {
+  width: 100%;
+}
+
+/* Supporting information */
+
+.panel-note {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 16px;
+}
+
+/* Responsive analytics layout */
+
+@media (max-width: 1200px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}

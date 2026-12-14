@@ -1,5 +1,8 @@
 const API_URL = "http://127.0.0.1:8000";
 
+// Store the temperature chart instance
+let temperatureChart = null;
+
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary() {
   try {
@@ -42,7 +45,7 @@ async function loadMachines() {
     // Equipment icons
     const machineIcons = {
       "Laser Welder": "⚡",
-      "Conveyor": "⚙",
+      Conveyor: "⚙",
       "Cooling System": "❄",
     };
 
@@ -67,8 +70,7 @@ async function loadMachines() {
       // Machine identification number
       const machineId = document.createElement("span");
       machineId.className = "machine-id";
-      machineId.textContent =
-        `MACHINE #${String(machine.id).padStart(3, "0")}`;
+      machineId.textContent = `MACHINE #${String(machine.id).padStart(3, "0")}`;
 
       header.append(icon, machineId);
 
@@ -95,8 +97,9 @@ async function loadMachines() {
         Math.max(
           0,
           ((machine.temperature - minTemperature) /
-            (maxTemperature - minTemperature)) * 100
-        )
+            (maxTemperature - minTemperature)) *
+            100,
+        ),
       );
 
       // Create temperature gauge
@@ -134,7 +137,7 @@ async function loadMachines() {
         temperature,
         gauge,
         scale,
-        status
+        status,
       );
 
       // Add the card to the dashboard
@@ -142,6 +145,153 @@ async function loadMachines() {
     });
   } catch (error) {
     console.error("Failed to load machines:", error);
+    throw error;
+  }
+}
+
+// Display historical temperature trends
+async function loadTemperatureChart() {
+  try {
+    // Retrieve historical readings from FastAPI
+    const response = await fetch(`${API_URL}/machines/history`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const history = await response.json();
+
+    // Exclude older records without timestamps
+    const readings = history
+      .filter((reading) => reading.recorded_at)
+      .slice(0, 60)
+      .reverse();
+
+    // Define the machines and their chart colors
+    const machineColors = {
+      "Laser Welder": "#38bdf8",
+      Conveyor: "#a78bfa",
+      "Cooling System": "#34d399",
+    };
+
+    // Create unique timestamp labels
+    const timestamps = [
+      ...new Set(readings.map((reading) => reading.recorded_at)),
+    ];
+
+    // Create a dataset for each machine
+    const datasets = Object.entries(machineColors).map(
+      ([machineName, color]) => {
+        return {
+          label: machineName,
+
+          data: timestamps.map((timestamp) => {
+            const reading = readings.find(
+              (item) =>
+                item.machine_name === machineName &&
+                item.recorded_at === timestamp,
+            );
+
+            return reading ? reading.temperature : null;
+          }),
+
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          tension: 0.3,
+          spanGaps: false,
+        };
+      },
+    );
+
+    // Add warning and critical threshold lines
+    datasets.push(
+      {
+        label: "Warning threshold",
+        data: timestamps.map(() => 80),
+        borderColor: "#fbbf24",
+        borderDash: [6, 6],
+        borderWidth: 1,
+        pointRadius: 0,
+      },
+      {
+        label: "Critical threshold",
+        data: timestamps.map(() => 100),
+        borderColor: "#fb7185",
+        borderDash: [6, 6],
+        borderWidth: 1,
+        pointRadius: 0,
+      },
+    );
+
+    // Find the chart canvas
+    const canvas = document.getElementById("temperature-chart");
+
+    // Remove the previous chart before creating a new one
+    if (temperatureChart) {
+      temperatureChart.destroy();
+    }
+
+    // Create the temperature line chart
+    temperatureChart = new Chart(canvas, {
+      type: "line",
+
+      data: {
+        labels: timestamps,
+        datasets: datasets,
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        interaction: {
+          mode: "index",
+          intersect: false,
+        },
+
+        plugins: {
+          legend: {
+            labels: {
+              color: "#94a3b8",
+              usePointStyle: true,
+              padding: 16,
+            },
+          },
+        },
+
+        scales: {
+          x: {
+            ticks: {
+              color: "#94a3b8",
+              maxTicksLimit: 6,
+            },
+            grid: {
+              color: "#263449",
+            },
+          },
+
+          y: {
+            min: 60,
+            max: 110,
+
+            ticks: {
+              color: "#94a3b8",
+              stepSize: 10,
+              callback: (value) => `${value}°F`,
+            },
+
+            grid: {
+              color: "#263449",
+            },
+          },
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Failed to load temperature chart:", error);
     throw error;
   }
 }
@@ -171,6 +321,7 @@ async function refreshMachines() {
       loadMachineSummary(),
       loadMachines(),
       loadMachineHistory(),
+      loadTemperatureChart(),
     ]);
 
     // Display success only after all requests succeed
@@ -227,12 +378,17 @@ async function loadMachineHistory() {
 }
 
 // Run refreshMachines() when the Refresh button is clicked
-document.getElementById("refresh-button")
-    .addEventListener("click", refreshMachines);
+document
+  .getElementById("refresh-button")
+  .addEventListener("click", refreshMachines);
 
 /// Load dashboard data when the page opens
-Promise.all([loadMachineSummary(), loadMachines(), loadMachineHistory()]).catch(
-  (error) => {
-    console.error("Failed to initialize dashboard:", error);
-  },
-);
+// Load dashboard data when the page opens
+Promise.all([
+  loadMachineSummary(),
+  loadMachines(),
+  loadMachineHistory(),
+  loadTemperatureChart(),
+]).catch((error) => {
+  console.error("Failed to initialize dashboard:", error);
+});
