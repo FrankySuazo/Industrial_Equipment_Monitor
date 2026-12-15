@@ -322,6 +322,7 @@ async function refreshMachines() {
       loadMachines(),
       loadMachineHistory(),
       loadTemperatureChart(),
+      loadEquipmentAlerts(),
     ]);
 
     // Display success only after all requests succeed
@@ -334,6 +335,125 @@ async function refreshMachines() {
     // Restore button regardless of success or failure
     button.disabled = false;
     button.textContent = "Refresh Machine Readings";
+  }
+}
+
+// Display equipment requiring attention
+async function loadEquipmentAlerts() {
+  try {
+    // Retrieve current machine readings
+    const response = await fetch(`${API_URL}/machines`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const machines = await response.json();
+
+    // Find the alert container
+    const alertList = document.getElementById("alert-list");
+
+    // Clear previous alerts
+    alertList.innerHTML = "";
+
+    // Filter machines requiring attention
+    const alerts = machines.filter(
+      (machine) =>
+        machine.status === "WARNING" || machine.status === "CRITICAL",
+    );
+
+    // Prioritize critical alerts, then highest temperature
+    const priority = {
+      CRITICAL: 2,
+      WARNING: 1,
+    };
+
+    alerts.sort(
+      (a, b) =>
+        priority[b.status] - priority[a.status] ||
+        b.temperature - a.temperature,
+    );
+
+    // Display the number of active alerts
+    const count = document.createElement("div");
+    count.className = "alert-count";
+    count.textContent = `ACTIVE ALERTS: ${alerts.length}`;
+
+    alertList.appendChild(count);
+
+    // Display healthy system message when no alerts exist
+    if (alerts.length === 0) {
+      const healthy = document.createElement("div");
+      healthy.className = "healthy-system";
+
+      const title = document.createElement("h3");
+      title.textContent = "✓ All systems operational";
+
+      const description = document.createElement("p");
+      description.textContent =
+        "All monitored equipment is operating within normal limits.";
+
+      healthy.append(title, description);
+      alertList.appendChild(healthy);
+
+      return;
+    }
+
+    // Create an individual card for each alert
+    alerts.forEach((machine) => {
+      const alert = document.createElement("div");
+      alert.className = `alert-card ${machine.status.toLowerCase()}`;
+
+      // Alert header
+      const header = document.createElement("div");
+      header.className = "alert-header";
+
+      const name = document.createElement("h3");
+      name.textContent = machine.name;
+
+      const temperature = document.createElement("span");
+      temperature.className = "alert-temperature";
+      temperature.textContent = `${machine.temperature}°F`;
+
+      header.append(name, temperature);
+
+      // Machine identification
+      const machineId = document.createElement("span");
+      machineId.className = "alert-machine-id";
+      machineId.textContent = `MACHINE #${String(machine.id).padStart(3, "0")}`;
+
+      // Alert severity
+      const severity = document.createElement("p");
+      severity.className = "alert-severity";
+      severity.textContent = `⚠ ${machine.status}`;
+
+      // Alert description
+      const description = document.createElement("p");
+      description.className = "alert-description";
+
+      if (machine.status === "CRITICAL") {
+        description.textContent =
+          "Critical temperature threshold reached. Immediate attention required.";
+      } else {
+        description.textContent =
+          "Elevated temperature. Monitor equipment conditions.";
+      }
+
+      // Assemble the alert card
+      alert.append(header, machineId, severity, description);
+
+      alertList.appendChild(alert);
+    });
+  } catch (error) {
+    console.error("Failed to load equipment alerts:", error);
+
+    const alertList = document.getElementById("alert-list");
+
+    if (alertList) {
+      alertList.textContent = "Equipment alert monitoring unavailable.";
+    }
+
+    throw error;
   }
 }
 
@@ -382,13 +502,13 @@ document
   .getElementById("refresh-button")
   .addEventListener("click", refreshMachines);
 
-/// Load dashboard data when the page opens
 // Load dashboard data when the page opens
 Promise.all([
   loadMachineSummary(),
   loadMachines(),
   loadMachineHistory(),
   loadTemperatureChart(),
+  loadEquipmentAlerts(),
 ]).catch((error) => {
   console.error("Failed to initialize dashboard:", error);
 });

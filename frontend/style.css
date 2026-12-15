@@ -706,3 +706,119 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   11. EQUIPMENT ALERTS
+   ========================================= */
+
+#alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Active alert counter */
+
+.alert-count {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Individual alert card */
+
+.alert-card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--alert-accent);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* Warning alert */
+
+.alert-card.warning {
+  --alert-accent: var(--warning);
+  background-color: rgba(251, 191, 36, 0.06);
+}
+
+/* Critical alert */
+
+.alert-card.critical {
+  --alert-accent: var(--critical);
+  background-color: rgba(251, 113, 133, 0.06);
+}
+
+/* Alert header */
+
+.alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.alert-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Alert temperature */
+
+.alert-temperature {
+  color: var(--alert-accent);
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Machine identification */
+
+.alert-machine-id {
+  color: var(--text-secondary);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Alert severity */
+
+.alert-severity {
+  color: var(--alert-accent);
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+/* Alert description */
+
+.alert-description {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+/* Healthy system state */
+
+.healthy-system {
+  background-color: rgba(52, 211, 153, 0.06);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.healthy-system h3 {
+  color: var(--normal);
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.healthy-system p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
