@@ -469,30 +469,67 @@ async function loadMachineHistory() {
     const history = await response.json();
     const tableBody = document.getElementById("history-table");
 
-    // Remove previous rows before displaying updated history
+    // Remove previous rows
     tableBody.innerHTML = "";
 
-    // Display the 10 most recently inserted readings
+    // Handle an empty database
+    if (history.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 4;
+      cell.className = "empty-history";
+      cell.textContent = "No historical readings available.";
+
+      row.appendChild(cell);
+      tableBody.appendChild(row);
+
+      return;
+    }
+
+    // Display the 10 most recent readings
     history.slice(0, 10).forEach((record) => {
       const row = document.createElement("tr");
 
-      const values = [
-        record.machine_name,
-        `${record.temperature}°F`,
-        record.status,
-        record.recorded_at ?? "Unknown",
-      ];
+      // Machine name
+      const nameCell = document.createElement("td");
+      nameCell.textContent = record.machine_name;
 
-      values.forEach((value) => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-      });
+      // Temperature
+      const temperatureCell = document.createElement("td");
+      temperatureCell.textContent = `${record.temperature}°F`;
+
+      // Color-coded status badge
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+
+      statusBadge.className = `history-status ${record.status.toLowerCase()}`;
+
+      statusBadge.textContent = record.status;
+
+      statusCell.appendChild(statusBadge);
+
+      // Recorded timestamp
+      const timestampCell = document.createElement("td");
+
+      if (record.recorded_at) {
+        // SQLite timestamps are stored in UTC
+        const timestamp = new Date(record.recorded_at.replace(" ", "T") + "Z");
+
+        timestampCell.textContent = Number.isNaN(timestamp.getTime())
+          ? record.recorded_at
+          : timestamp.toLocaleString();
+      } else {
+        timestampCell.textContent = "Not recorded";
+      }
+
+      // Assemble the completed table row
+      row.append(nameCell, temperatureCell, statusCell, timestampCell);
 
       tableBody.appendChild(row);
     });
   } catch (error) {
-    console.error("Failed to load machines:", error);
+    console.error("Failed to load machine history:", error);
     throw error;
   }
 }

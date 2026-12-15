@@ -822,3 +822,56 @@ a {
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* Empty history state */
+
+#history .empty-history {
+  text-align: center;
+  color: var(--text-secondary);
+  font-weight: 400;
+  padding: 32px;
+}
+
+/* Historical status badges */
+
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Status indicator dot */
+
+.history-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* Normal */
+
+.history-status.normal {
+  color: var(--normal);
+  background-color: rgba(52, 211, 153, 0.1);
+}
+
+/* Warning */
+
+.history-status.warning {
+  color: var(--warning);
+  background-color: rgba(251, 191, 36, 0.1);
+}
+
+/* Critical */
+
+.history-status.critical {
+  color: var(--critical);
+  background-color: rgba(251, 113, 133, 0.1);
+}
