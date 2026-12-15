@@ -875,3 +875,67 @@ a {
   color: var(--critical);
   background-color: rgba(251, 113, 133, 0.1);
 }
+
+/* Reading History table layout */
+
+#history {
+  margin-top: 24px;
+  overflow-x: auto;
+}
+
+#history table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  margin-top: 20px;
+  text-align: left;
+}
+
+#history th {
+  background-color: rgba(0, 0, 0, 0.15);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+#history td {
+  padding: 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+#history td:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+#history td:nth-child(2) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#history td:last-child {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#history tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+#history tbody tr {
+  transition: background-color 0.2s;
+}
+
+#history tbody tr:hover {
+  background-color: rgba(56, 189, 248, 0.05);
+}
+
+#history tbody tr:last-child td {
+  border-bottom: none;
+}
