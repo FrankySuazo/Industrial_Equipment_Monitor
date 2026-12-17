@@ -3,6 +3,17 @@ const API_URL = "http://127.0.0.1:8000";
 // Store the temperature chart instance
 let temperatureChart = null;
 
+// Retrieve data from a FastAPI endpoint
+async function fetchData(endpoint) {
+  const response = await fetch(`${API_URL}${endpoint}`);
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  return await response.json();
+}
+
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary() {
   try {
