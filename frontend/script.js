@@ -453,13 +453,8 @@ async function loadEquipmentAlerts() {
 // Retrieve historical readings from the SQLite database
 async function loadMachineHistory() {
   try {
-    const response = await fetch(`${API_URL}/machines/history`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const history = await response.json();
+    const history = await fetchData("/machines/history");
+    
     const tableBody = document.getElementById("history-table");
 
     // Remove previous rows
