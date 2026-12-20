@@ -341,20 +341,14 @@ async function refreshMachines() {
 async function loadEquipmentAlerts() {
   try {
     // Retrieve current machine readings
-    const response = await fetch(`${API_URL}/machines`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const machines = await response.json();
+    const machines = await fetchData("/machines");
 
     // Find the alert container
     const alertList = document.getElementById("alert-list");
 
     // Clear previous alerts
     alertList.innerHTML = "";
-
+    
     // Filter machines requiring attention
     const alerts = machines.filter(
       (machine) =>
