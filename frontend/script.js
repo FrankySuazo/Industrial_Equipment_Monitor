@@ -33,13 +33,7 @@ async function loadMachineSummary() {
 /* Retrieve and display individual machine readings */
 async function loadMachines() {
   try {
-    const response = await fetch(`${API_URL}/machines`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const machines = await response.json();
+    const machines = await fetchData("/machines")
 
     // Find the HTML container for machine information
     const machineList = document.getElementById("machine-list");
