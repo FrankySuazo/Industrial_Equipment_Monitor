@@ -17,13 +17,7 @@ async function fetchData(endpoint) {
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary() {
   try {
-    const response = await fetch(`${API_URL}/machines/summary`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const data = await response.json();
+    const data = await fetchData("/machines/summary");
 
     // Update the HTML elements with API data
     document.getElementById("total-machines").textContent = data.total_machines;
