@@ -14,11 +14,29 @@ async function fetchData(endpoint) {
   return await response.json();
 }
 
-// Retrieve the current machine statistics from FastAPI
-async function loadMachineSummary() {
-  try {
-    const data = await fetchData("/machines/summary");
+// Retrieve and distribute dashboard data
+async function loadDashboard() {
+  // Retrieve each dataset once
+  const [summary, machines, history] = await Promise.all([
+    fetchData("/machines/summary"),
+    fetchData("/machines"),
+    fetchData("/machines/history"),
+  ]);
 
+  // Distribute data to dashboard components
+  await Promise.all([
+    loadMachineSummary(summary),
+    loadMachines(machines),
+    loadEquipmentAlerts(machines),
+    loadMachineHistory(history),
+    loadTemperatureChart(history),
+  ]);
+}
+
+// Retrieve the current machine statistics from FastAPI
+async function loadMachineSummary(data) {
+  try {
+   
     // Update the HTML elements with API data
     document.getElementById("total-machines").textContent = data.total_machines;
     document.getElementById("normal-count").textContent = data.normal;
@@ -31,9 +49,9 @@ async function loadMachineSummary() {
 }
 
 /* Retrieve and display individual machine readings */
-async function loadMachines() {
+async function loadMachines(machines) {
   try {
-    const machines = await fetchData("/machines")
+    const machines = await fetchData("/machines");
 
     // Find the HTML container for machine information
     const machineList = document.getElementById("machine-list");
@@ -149,16 +167,10 @@ async function loadMachines() {
 }
 
 // Display historical temperature trends
-async function loadTemperatureChart() {
+async function loadTemperatureChart(history) {
   try {
     // Retrieve historical readings from FastAPI
-    const response = await fetch(`${API_URL}/machines/history`);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const history = await response.json();
+    const history = await fetchData("/machines/history");
 
     // Exclude older records without timestamps
     const readings = history
@@ -338,7 +350,7 @@ async function refreshMachines() {
 }
 
 // Display equipment requiring attention
-async function loadEquipmentAlerts() {
+async function loadEquipmentAlerts(machines) {
   try {
     // Retrieve current machine readings
     const machines = await fetchData("/machines");
@@ -348,7 +360,7 @@ async function loadEquipmentAlerts() {
 
     // Clear previous alerts
     alertList.innerHTML = "";
-    
+
     // Filter machines requiring attention
     const alerts = machines.filter(
       (machine) =>
@@ -451,10 +463,10 @@ async function loadEquipmentAlerts() {
 }
 
 // Retrieve historical readings from the SQLite database
-async function loadMachineHistory() {
+async function loadMachineHistory(history) {
   try {
     const history = await fetchData("/machines/history");
-    
+
     const tableBody = document.getElementById("history-table");
 
     // Remove previous rows
