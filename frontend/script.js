@@ -20,7 +20,7 @@ async function loadDashboard() {
   const [summary, machines, history] = await Promise.all([
     fetchData("/machines/summary"),
     fetchData("/machines"),
-    fetchData("/machines/history"),
+    fetchData("/machines/history?limit=60"),
   ]);
 
   // Distribute data to dashboard components
