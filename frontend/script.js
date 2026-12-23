@@ -36,7 +36,6 @@ async function loadDashboard() {
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary(data) {
   try {
-   
     // Update the HTML elements with API data
     document.getElementById("total-machines").textContent = data.total_machines;
     document.getElementById("normal-count").textContent = data.normal;
@@ -51,8 +50,6 @@ async function loadMachineSummary(data) {
 /* Retrieve and display individual machine readings */
 async function loadMachines(machines) {
   try {
-    const machines = await fetchData("/machines");
-
     // Find the HTML container for machine information
     const machineList = document.getElementById("machine-list");
 
@@ -169,9 +166,6 @@ async function loadMachines(machines) {
 // Display historical temperature trends
 async function loadTemperatureChart(history) {
   try {
-    // Retrieve historical readings from FastAPI
-    const history = await fetchData("/machines/history");
-
     // Exclude older records without timestamps
     const readings = history
       .filter((reading) => reading.recorded_at)
@@ -328,13 +322,7 @@ async function refreshMachines() {
     }
 
     // Reload all dashboard data
-    await Promise.all([
-      loadMachineSummary(),
-      loadMachines(),
-      loadMachineHistory(),
-      loadTemperatureChart(),
-      loadEquipmentAlerts(),
-    ]);
+    await loadDashboard();
 
     // Display success only after all requests succeed
     message.textContent = "Machine readings updated successfully.";
@@ -352,9 +340,6 @@ async function refreshMachines() {
 // Display equipment requiring attention
 async function loadEquipmentAlerts(machines) {
   try {
-    // Retrieve current machine readings
-    const machines = await fetchData("/machines");
-
     // Find the alert container
     const alertList = document.getElementById("alert-list");
 
@@ -465,8 +450,6 @@ async function loadEquipmentAlerts(machines) {
 // Retrieve historical readings from the SQLite database
 async function loadMachineHistory(history) {
   try {
-    const history = await fetchData("/machines/history");
-
     const tableBody = document.getElementById("history-table");
 
     // Remove previous rows
@@ -540,12 +523,6 @@ document
   .addEventListener("click", refreshMachines);
 
 // Load dashboard data when the page opens
-Promise.all([
-  loadMachineSummary(),
-  loadMachines(),
-  loadMachineHistory(),
-  loadTemperatureChart(),
-  loadEquipmentAlerts(),
-]).catch((error) => {
+  loadDashboard().catch((error) => {
   console.error("Failed to initialize dashboard:", error);
 });
