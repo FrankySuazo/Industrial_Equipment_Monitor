@@ -40,17 +40,26 @@ def save_readings_to_database(machines):
 
 
 # Query SQLite and return historical machine readings as dictionaries
-def get_database_history():
+def get_database_history(limit=None):
     with sqlite3.connect(DB_PATH) as connection:
         connection.row_factory = sqlite3.Row
         cursor = connection.cursor()
-        cursor.execute("""
+
+        query = """
             SELECT id, machine_id, machine_name,
                    temperature, status, recorded_at
             FROM machine_readings
             ORDER BY id DESC
-        """)
-        #convert the results into dictionaries
+        """
+
+        # Apply an optional record limit
+        if limit is not None:
+            query += " LIMIT ?"
+            cursor.execute(query, (limit,))
+        else:
+            cursor.execute(query)
+
+        # Convert the results into dictionaries
         rows = cursor.fetchall()
         return [dict(row) for row in rows]
 

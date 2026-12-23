@@ -1,5 +1,5 @@
 #import FastAPI and the generate_machine_readings function from the simulator module
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from simulator import generate_machine_readings, get_critical_machines
 from database import (
     initialize_database,
@@ -43,8 +43,10 @@ def get_machines():
 
 # Retrieve historical machine readings from SQLite
 @app.get("/machines/history")
-def get_machine_history():
-    return get_database_history()
+def get_machine_history(
+    limit: int | None = Query(default=None, ge=1, le=1000)
+):
+    return get_database_history(limit)
 
 
 #function to return the list of machines that are in a critical state
