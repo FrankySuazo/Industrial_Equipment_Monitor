@@ -64,6 +64,31 @@ def get_database_history(limit=None):
         return [dict(row) for row in rows]
 
 
+# Retrieve the latest saved reading for each machine
+def get_latest_machine_readings():
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.row_factory = sqlite3.Row
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT machine_id AS id,
+                   machine_name AS name,
+                   temperature,
+                   status
+            FROM machine_readings
+            WHERE id IN (
+                SELECT MAX(id)
+                FROM machine_readings
+                GROUP BY machine_id
+            )
+            ORDER BY machine_id ASC
+        """)
+
+        rows = cursor.fetchall()
+
+        return [dict(row) for row in rows]
+
+    
 def inspect_csv_history():
     csv_path = Path(__file__).parent / "machine_readings.csv"
 

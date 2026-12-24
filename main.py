@@ -4,7 +4,8 @@ from simulator import generate_machine_readings, get_critical_machines
 from database import (
     initialize_database,
     save_readings_to_database,
-    get_database_history
+    get_database_history,
+    get_latest_machine_readings
 )
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -27,8 +28,28 @@ app.add_middleware(
 initialize_database()
 
 
-# Generate the initial machine readings
-readings = generate_machine_readings()
+# Restore saved readings or initialize missing machines
+def initialize_machine_readings():
+    saved_readings = get_latest_machine_readings()
+
+    saved_by_id = {
+        machine["id"]: machine
+        for machine in saved_readings
+    }
+
+    initial_readings = []
+
+    for machine in generate_machine_readings():
+        if machine["id"] in saved_by_id:
+            initial_readings.append(saved_by_id[machine["id"]])
+        else:
+            initial_readings.append(machine)
+
+    return initial_readings
+
+
+# Initialize current machine readings
+readings = initialize_machine_readings()
 
 
 #function to return a welcome message when the root endpoint is accessed
