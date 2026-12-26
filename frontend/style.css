@@ -1165,3 +1165,89 @@ a {
     padding: 16px;
   }
 }  
+
+/* ========================================
+   15. Connection and Data Availability
+   ======================================== */
+
+.connection-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--connection-color);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  --connection-color: #38bdf8;
+}
+
+.connection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--connection-color);
+}
+
+.connection-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--connection-color);
+  flex-shrink: 0;
+}
+
+#last-synchronized {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+#connection-message {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Connection state colors */
+
+.connection-panel.connected {
+  --connection-color: #34d399;
+}
+
+.connection-panel.synchronizing {
+  --connection-color: #38bdf8;
+}
+
+.connection-panel.stale {
+  --connection-color: #fbbf24;
+}
+
+.connection-panel.disconnected {
+  --connection-color: #fb7185;
+}
+
+/* Mobile connection panel */
+
+@media (max-width: 600px) {
+  .connection-panel {
+    padding: 14px 16px;
+  }
+
+  .connection-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #connection-message {
+    line-height: 1.5;
+  }
+}
