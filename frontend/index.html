@@ -62,6 +62,25 @@
 
         <!-- Overall machine statistics -->
         <section id="summary">
+          <!-- Dashboard connection and data availability -->
+          <section
+            id="connection-panel"
+            class="connection-panel synchronizing"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="connection-header">
+              <div class="connection-status">
+                <span class="connection-dot" aria-hidden="true"></span>
+                <span id="connection-label">Synchronizing</span>
+              </div>
+
+              <span id="last-synchronized"> Last synchronized: Never </span>
+            </div>
+
+            <p id="connection-message">Retrieving machine readings...</p>
+          </section>
+
           <div class="section-heading">
             <h2>System Overview</h2>
             <p>Current equipment health summary</p>
@@ -71,28 +90,28 @@
             <div class="card summary-card total-card">
               <span class="card-label">EQUIPMENT</span>
               <h3>Total Machines</h3>
-              <p id="total-machines">0</p>
+              <p id="total-machines">—</p>
               <small>Monitored equipment</small>
             </div>
 
             <div class="card summary-card normal-card">
               <span class="card-label">HEALTHY</span>
               <h3>Normal</h3>
-              <p id="normal-count">0</p>
+              <p id="normal-count">-</p>
               <small>Operating within limits</small>
             </div>
 
             <div class="card summary-card warning-card">
               <span class="card-label">ATTENTION</span>
               <h3>Warning</h3>
-              <p id="warning-count">0</p>
+              <p id="warning-count">-</p>
               <small>Elevated temperature</small>
             </div>
 
             <div class="card summary-card critical-card">
               <span class="card-label">CRITICAL</span>
               <h3>Critical</h3>
-              <p id="critical-count">0</p>
+              <p id="critical-count">-</p>
               <small>Immediate attention</small>
             </div>
           </div>
