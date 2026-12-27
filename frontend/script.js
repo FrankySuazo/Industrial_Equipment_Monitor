@@ -3,6 +3,56 @@ const API_URL = "http://127.0.0.1:8000";
 // Store the temperature chart instance
 let temperatureChart = null;
 
+// Track the last successful dashboard synchronization
+let lastSuccessfulSync = null;
+
+// Update dashboard connection status
+function updateConnectionStatus(state) {
+  const panel = document.getElementById("connection-panel");
+  const label = document.getElementById("connection-label");
+  const message = document.getElementById("connection-message");
+  const timestamp = document.getElementById("last-synchronized");
+
+  const states = {
+    connected: {
+      label: "Connected",
+      message: "Dashboard data retrieved successfully.",
+    },
+    synchronizing: {
+      label: "Synchronizing",
+      message: "Retrieving machine readings...",
+    },
+    stale: {
+      label: "Stale data",
+      message: "Dashboard update failed. Displayed readings may be outdated.",
+  },
+    disconnected: {
+      label: "Data unavailable",
+      message: "Unable to complete the initial dashboard synchronization.",
+  },
+  };
+
+  panel.className = `connection-panel ${state}`;
+
+  label.textContent = states[state].label;
+  message.textContent = states[state].message;
+
+  timestamp.textContent = lastSuccessfulSync
+    ? `Last synchronized: ${lastSuccessfulSync.toLocaleString()}`
+    : "Last synchronized: Never";
+}
+
+
+// Determine connection state after a failed synchronization
+function handleSynchronizationFailure() {
+  if (lastSuccessfulSync === null) {
+    updateConnectionStatus("disconnected");
+  } else {
+    updateConnectionStatus("stale");
+  }
+}
+
+
 // Retrieve data from a FastAPI endpoint
 async function fetchData(endpoint) {
   const response = await fetch(`${API_URL}${endpoint}`);
@@ -14,8 +64,11 @@ async function fetchData(endpoint) {
   return await response.json();
 }
 
+
 // Retrieve and distribute dashboard data
 async function loadDashboard() {
+  updateConnectionStatus("synchronizing");
+
   // Retrieve each dataset once
   const [summary, machines, history] = await Promise.all([
     fetchData("/machines/summary"),
@@ -31,7 +84,13 @@ async function loadDashboard() {
     loadMachineHistory(history),
     loadTemperatureChart(history),
   ]);
+
+  // Record successful dashboard synchronization
+  lastSuccessfulSync = new Date();
+
+  updateConnectionStatus("connected");
 }
+
 
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary(data) {
@@ -312,6 +371,8 @@ async function refreshMachines() {
     button.textContent = "Refreshing...";
     message.textContent = "Updating machine readings...";
 
+    updateConnectionStatus("synchronizing");
+
     // Request new readings from FastAPI
     const response = await fetch(`${API_URL}/machines/refresh`, {
       method: "POST",
@@ -328,6 +389,8 @@ async function refreshMachines() {
     message.textContent = "Machine readings updated successfully.";
   } catch (error) {
     console.error("Dashboard refresh failed:", error);
+
+    handleSynchronizationFailure();
 
     message.textContent = "Unable to update the dashboard. Please try again.";
   } finally {
@@ -523,6 +586,8 @@ document
   .addEventListener("click", refreshMachines);
 
 // Load dashboard data when the page opens
-  loadDashboard().catch((error) => {
+loadDashboard().catch((error) => {
   console.error("Failed to initialize dashboard:", error);
+
+  handleSynchronizationFailure();
 });
