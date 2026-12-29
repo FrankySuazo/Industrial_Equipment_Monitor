@@ -2,13 +2,22 @@
 import sqlite3
 from pathlib import Path
 import csv
+from contextlib import contextmanager, closing
 
 
 #The database location:
 DB_PATH = Path(__file__).resolve().parent / "machine_monitor.db"
 
+# Manage database connections and transactions
+@contextmanager
+def get_database_connection():
+    with closing(sqlite3.connect(DB_PATH)) as connection:
+        with connection:
+            yield connection
+
+
 def initialize_database():
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         cursor = connection.cursor()
 
         cursor.execute("""
@@ -24,7 +33,7 @@ def initialize_database():
 
 #contians any machine readings stored      
 def save_readings_to_database(machines):
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         cursor = connection.cursor()
         for machine in machines:
             cursor.execute("""
