@@ -1,4 +1,5 @@
 #import FastAPI and the generate_machine_readings function from the simulator module
+import sqlite3
 from fastapi import FastAPI, HTTPException, Query
 from simulator import generate_machine_readings, get_critical_machines
 from database import (
@@ -40,10 +41,9 @@ def initialize_machine_readings():
     initial_readings = []
 
     for machine in generate_machine_readings():
-        if machine["id"] in saved_by_id:
-            initial_readings.append(saved_by_id[machine["id"]])
-        else:
-            initial_readings.append(machine)
+    initial_readings.append(
+        saved_by_id.get(machine["id"], machine)
+    )
 
     return initial_readings
 
@@ -89,7 +89,7 @@ def refresh_machine_readings():
         # Save the readings before updating application state
         save_readings_to_database(new_readings)
 
-    except Exception:
+    except sqlite3.Error as error:
         # Return an API error without exposing database details
         raise HTTPException(
             status_code=500,
