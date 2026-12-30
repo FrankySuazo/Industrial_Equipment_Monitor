@@ -1,98 +1,205 @@
 # Industrial Equipment Monitor
 
-A Python-based industrial equipment monitoring application designed to simulate machine operations, track equipment status, and demonstrate backend software engineering concepts.
-
-## Project Goals
-
-- Practice Python programming and backend software development.
-- Simulate industrial equipment and machine operating states.
-- Monitor machine temperatures and equipment conditions.
-- Build a REST API for retrieving and updating equipment information.
-- Implement persistent data storage and historical monitoring.
-- Eventually develop a web dashboard for equipment visualization.
-
-## Technology Stack
-
-**Currently implemented:**
-
-- **Language:** Python
-- **Backend:** FastAPI
-- **API Server:** Uvicorn
-- **Database:** SQLite
-- **Data Storage:** SQLite (primary), CSV (legacy backup)
-- **Version Control:** Git and GitHub
-
-**Planned:**
-
-- **Frontend:** HTML, CSS, JavaScript
-- **Visualization:** Web-based monitoring dashboard
+A full-stack industrial equipment monitoring application that simulates machine temperature readings, evaluates equipment health, stores historical data, and displays operational information through an interactive web dashboard.
 
 ## Features
 
-- Simulated temperature readings for industrial machines.
-- Automatic classification of equipment conditions:
-  - NORMAL: Below 80
-  - WARNING: 80–99
-  - CRITICAL: 100 or above
-- REST API for retrieving machine information.
-- Machine-specific lookup using an ID.
-- Critical machine filtering.
-- Machine reading refresh functionality.
-- CSV-based historical data storage.
-- Summary endpoint showing machine status counts.
+- Simulated monitoring of three industrial machines
+- Equipment health classification: Normal, Warning, and Critical
+- Interactive temperature trends and historical readings
+- Equipment alerts based on temperature thresholds
+- Persistent SQLite database storage
+- Restoration of saved readings after application restarts
+- Connection status and stale data indicators
+- Responsive dark-themed dashboard
+- REST API with interactive Swagger documentation
+- 22 automated tests covering core application functionality
 
-_Temperature thresholds are simulated for demonstration purposes._
+## Technology Stack
+
+| Technology | Purpose                            |
+| ---------- | ---------------------------------- |
+| Python     | Application logic and simulation   |
+| FastAPI    | REST API and frontend hosting      |
+| SQLite     | Persistent data storage            |
+| HTML5      | Dashboard structure                |
+| CSS3       | Responsive dashboard styling       |
+| JavaScript | Frontend logic and API integration |
+| Chart.js   | Temperature visualization          |
+| Pytest     | Automated testing                  |
+| HTTPX2     | API testing                        |
+| Uvicorn    | ASGI application server            |
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+    A[Web Browser] --> B[FastAPI Server]
+    B --> C[Frontend Dashboard]
+    B --> D[REST API]
+    D --> E[Machine Simulator]
+    D --> F[Database Module]
+    F --> G[(SQLite Database)]
+```
+
+## Monitored Equipment
+
+| Machine ID | Equipment      |
+| ---------- | -------------- |
+| 1          | Laser Welder   |
+| 2          | Conveyor       |
+| 3          | Cooling System |
+
+### Temperature Thresholds
+
+| Status   | Temperature     |
+| -------- | --------------- |
+| NORMAL   | Below 80°F      |
+| WARNING  | 80–99°F         |
+| CRITICAL | 100°F and above |
+
+These thresholds are illustrative simulation values, not validated industrial safety limits.
+
+## Installation
+
+### Prerequisites
+
+- Python 3.14 (tested version)
+- Git
+
+### 1. Create a virtual environment
+
+From the project directory:
+
+```powershell
+python -m venv .venv
+```
+
+### 2. Activate the virtual environment
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 4. Start the application
+
+```powershell
+python -m uvicorn main:app
+```
+
+### 5. Open the application
+
+- Dashboard: http://127.0.0.1:8000/dashboard/
+- API: http://127.0.0.1:8000/
+- Swagger documentation: http://127.0.0.1:8000/docs
+
+The SQLite database is initialized automatically when the application starts.
 
 ## API Endpoints
 
-| Method | Endpoint                 | Description                                  |
-| ------ | ------------------------ | -------------------------------------------- |
-| GET    | `/`                      | Application welcome message                  |
-| GET    | `/machines`              | Retrieve current machine readings            |
-| GET    | `/machines/history`      | Retrieve historical CSV readings             |
-| GET    | `/machines/critical`     | Retrieve machines with critical temperatures |
-| GET    | `/machines/summary`      | Retrieve machine status counts               |
-| GET    | `/machines/{machine_id}` | Retrieve a specific machine                  |
-| POST   | `/machines/refresh`      | Generate and save updated machine readings   |
+| Method | Endpoint               | Description                    |
+| ------ | ---------------------- | ------------------------------ |
+| GET    | /                      | API welcome message            |
+| GET    | /machines              | Current machine readings       |
+| GET    | /machines/history      | Historical readings            |
+| GET    | /machines/critical     | Critical equipment             |
+| GET    | /machines/summary      | Equipment health summary       |
+| GET    | /machines/{machine_id} | Individual machine details     |
+| POST   | /machines/refresh      | Generate and save new readings |
 
-## Installation and Usage
+The history endpoint supports an optional limit parameter between 1 and 1000.
 
-1. Clone the repository and navigate to the project directory.
-2. Create and activate a Python virtual environment.
-3. Install dependencies:
+Example:
 
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
+```text
+/machines/history?limit=60
+```
 
-4. Start the FastAPI server:
+## Project Structure
 
-   ```bash
-   uvicorn main:app --reload
-   ```
+```text
+industrial-equipment-monitor/
+├── main.py
+├── simulator.py
+├── database.py
+├── storage.py
+├── machine_monitor.py
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── tests/
+│   ├── test_api.py
+│   ├── test_database.py
+│   ├── test_history.py
+│   ├── test_simulator.py
+│   └── test_startup.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
-5. Open the interactive API documentation:
+The SQLite database is generated locally and excluded from version control.
 
-   `http://127.0.0.1:8000/docs`
+The original CSV storage and terminal application are retained as legacy implementations documenting the project's development.
 
-## Development Roadmap
+## Automated Testing
 
-- [x] Milestone 1: Python machine dictionaries and terminal application
-- [x] Milestone 2: Machine monitoring and status classification
-- [x] Milestone 3: CSV data storage and history
-- [x] Milestone 4: FastAPI REST API
-- [x] Milestone 5: Machine refresh and CSV persistence
-- [x] Milestone 6: Machine summary endpoint
-- [x] Milestone 7: API integration testing
-- [x] Milestone 8: GitHub documentation and repository cleanup
-- [x] Milestone 9: SQLite database integration
-- [x] Milestone 10: Web monitoring dashboard
-- [ ] Milestone 11: Automated testing and deployment
+Run the complete test suite:
 
-## Project Status
+```powershell
+python -m pytest -v -W always::ResourceWarning
+```
 
-**Functional backend prototype — Active development**
+Version 1.0 validation results:
 
-The application currently supports simulated equipment monitoring, machine status classification, REST API operations, CSV persistence, and machine status summaries.
+- 22 automated tests passed
+- Zero test warnings
+- No broken package requirements
 
-Future development will focus on database integration, frontend visualization, automated testing, and deployment.
+## Engineering Highlights
+
+- Centralized API requests reduced redundant network calls.
+- Parameterized SQL queries support efficient historical data retrieval.
+- SQLite transactions preserve data integrity.
+- Database connections are explicitly closed.
+- Application state is updated only after successful database writes.
+- Saved machine readings are restored during application startup.
+- Failed dashboard updates are identified through data status indicators.
+- Frontend and backend are served through a single FastAPI application.
+
+## Dashboard Preview
+
+![Industrial Equipment Monitor Dashboard](docs/dashboard.png)
+
+## Project Purpose
+
+This project was developed to combine industrial automation concepts with full-stack software engineering while practicing Python, REST API development, relational databases, frontend development, automated testing, and version control.
+
+## Limitations
+
+- Equipment readings are simulated rather than collected from physical sensors.
+- Readings are refreshed manually rather than continuously streamed.
+- The application is designed for single-worker operation.
+- Chart.js requires access to its external CDN.
+- Authentication and industrial safety controls are outside the project scope.
+
+This application is a portfolio demonstration and is not intended to control physical industrial equipment.
+
+## Release
+
+Version 1.0.0 — December 2026
+
+## Author
+
+Dilennys (Franky) Suazo
+
+Automation Engineer | Software Engineering Student
