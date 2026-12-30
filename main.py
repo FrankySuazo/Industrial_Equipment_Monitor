@@ -41,9 +41,9 @@ def initialize_machine_readings():
     initial_readings = []
 
     for machine in generate_machine_readings():
-    initial_readings.append(
-        saved_by_id.get(machine["id"], machine)
-    )
+        initial_readings.append(
+            saved_by_id.get(machine["id"], machine)
+        )
 
     return initial_readings
 
@@ -94,7 +94,7 @@ def refresh_machine_readings():
         raise HTTPException(
             status_code=500,
             detail="Unable to save machine readings."
-        )
+        ) from error
 
     # Update the current readings only after saving succeeds
     readings = new_readings
