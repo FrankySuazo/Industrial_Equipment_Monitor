@@ -8,7 +8,6 @@ from database import (
     get_database_history,
     get_latest_machine_readings
 )
-from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
@@ -25,16 +24,6 @@ app.mount(
     "/dashboard",
     StaticFiles(directory=FRONTEND_DIR, html=True),
     name="dashboard"
-)
-
-
-# Allow the local HTML dashboard to access the API
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["null"],
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
 )
 
 
