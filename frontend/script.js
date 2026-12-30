@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "";
 
 // Store the temperature chart instance
 let temperatureChart = null;
@@ -25,12 +25,13 @@ function updateConnectionStatus(state) {
     stale: {
       label: "Stale data",
       message: "Dashboard update failed. Displayed readings may be outdated.",
-  },
+    },
     disconnected: {
       label: "Data unavailable",
       message: "Unable to complete the initial dashboard synchronization.",
-  },
+    },
   };
+  
 
   panel.className = `connection-panel ${state}`;
 
@@ -42,7 +43,6 @@ function updateConnectionStatus(state) {
     : "Last synchronized: Never";
 }
 
-
 // Determine connection state after a failed synchronization
 function handleSynchronizationFailure() {
   if (lastSuccessfulSync === null) {
@@ -51,7 +51,6 @@ function handleSynchronizationFailure() {
     updateConnectionStatus("stale");
   }
 }
-
 
 // Retrieve data from a FastAPI endpoint
 async function fetchData(endpoint) {
@@ -63,7 +62,6 @@ async function fetchData(endpoint) {
 
   return await response.json();
 }
-
 
 // Retrieve and distribute dashboard data
 async function loadDashboard() {
@@ -90,7 +88,6 @@ async function loadDashboard() {
 
   updateConnectionStatus("connected");
 }
-
 
 // Retrieve the current machine statistics from FastAPI
 async function loadMachineSummary(data) {

@@ -9,10 +9,23 @@ from database import (
     get_latest_machine_readings
 )
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 
 # Create the FastAPI application
 app = FastAPI()
+
+
+# Locate the frontend directory
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+
+# Serve the web dashboard through FastAPI
+app.mount(
+    "/dashboard",
+    StaticFiles(directory=FRONTEND_DIR, html=True),
+    name="dashboard"
+)
 
 
 # Allow the local HTML dashboard to access the API
