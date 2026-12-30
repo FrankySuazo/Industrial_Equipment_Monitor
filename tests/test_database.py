@@ -1,12 +1,11 @@
-
 # Import the SQLite database module
 import sqlite3
 import database
+from contextlib import closing
 
 # Import FastAPI's testing client
 from fastapi.testclient import TestClient
 from main import app
-
 
 # Verify that refreshing machines saves readings to a temporary database
 def test_refresh_saves_to_database(tmp_path, monkeypatch):
@@ -28,7 +27,7 @@ def test_refresh_saves_to_database(tmp_path, monkeypatch):
     assert response.status_code == 200
 
     # Read the records saved to the temporary database
-    with sqlite3.connect(test_db) as connection:
+    with closing(sqlite3.connect(test_db)) as connection:
         cursor = connection.cursor()
 
         cursor.execute(
@@ -61,7 +60,7 @@ def test_saved_readings_match_api(tmp_path, monkeypatch):
     api_readings = response.json()
 
     # Retrieve the saved readings from SQLite
-    with sqlite3.connect(test_db) as connection:
+    with closing(sqlite3.connect(test_db)) as connection:
         cursor = connection.cursor()
 
         cursor.execute("""

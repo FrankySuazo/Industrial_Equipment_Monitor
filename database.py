@@ -1,12 +1,13 @@
-#Import with Python's built-in library for working with SQLite databases
+# Import required standard library modules
 import sqlite3
 from pathlib import Path
 import csv
 from contextlib import contextmanager, closing
 
 
-#The database location:
+# The database location
 DB_PATH = Path(__file__).resolve().parent / "machine_monitor.db"
+
 
 # Manage database connections and transactions
 @contextmanager
@@ -14,7 +15,6 @@ def get_database_connection():
     with closing(sqlite3.connect(DB_PATH)) as connection:
         with connection:
             yield connection
-
 
 def initialize_database():
     with get_database_connection() as connection:
@@ -50,7 +50,7 @@ def save_readings_to_database(machines):
 
 # Query SQLite and return historical machine readings as dictionaries
 def get_database_history(limit=None):
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         connection.row_factory = sqlite3.Row
         cursor = connection.cursor()
 
@@ -75,7 +75,7 @@ def get_database_history(limit=None):
 
 # Retrieve the latest saved reading for each machine
 def get_latest_machine_readings():
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         connection.row_factory = sqlite3.Row
         cursor = connection.cursor()
 
@@ -126,7 +126,7 @@ def migrate_csv_to_database():
     with open(csv_path, "r", newline="") as file:
         rows = list(csv.DictReader(file))
 
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         cursor = connection.cursor()
 
         # Track completed migrations
@@ -171,7 +171,7 @@ def migrate_csv_to_database():
 
 # Display the total number of stored readings and migrated CSV records
 def verify_database_migration():
-    with sqlite3.connect(DB_PATH) as connection:
+    with get_database_connection() as connection:
         cursor = connection.cursor()
 
         cursor.execute("SELECT COUNT(*) FROM machine_readings")

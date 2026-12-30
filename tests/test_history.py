@@ -1,6 +1,7 @@
 import sqlite3
 import pytest
 import database
+from contextlib import closing
 from fastapi.testclient import TestClient
 from main import app
 
@@ -97,28 +98,27 @@ def test_history_descending_order(test_db):
     assert [record["temperature"] for record in history] == [74, 73, 72]
 
 
-    # Verify that invalid history limits are rejected
+# Verify that invalid history limits are rejected
 @pytest.mark.parametrize("limit", [0, -1, 1001, "abc"])
 def test_invalid_history_limit(test_db, limit):
-    client = TestClient(app)
-
-    response = client.get(
-        "/machines/history",
-        params={"limit": limit}
-    )
+    with TestClient(app) as client:
+        response = client.get(
+            "/machines/history",
+            params={"limit": limit}
+        )
 
     assert response.status_code == 422
 
 # Verify that historical records preserve missing timestamps
 def test_history_mixed_timestamps(test_db):
     # Insert a historical record without a timestamp
-    with sqlite3.connect(test_db) as connection:
-        connection.execute("""
-            INSERT INTO machine_readings
-            (machine_id, machine_name, temperature, status, recorded_at)
-            VALUES (?, ?, ?, ?, NULL)
-        """, (1, "Laser Welder", 75, "NORMAL"))
-
+    with closing(sqlite3.connect(test_db)) as connection:
+        with connection:
+            connection.execute("""
+                INSERT INTO machine_readings
+                (machine_id, machine_name, temperature, status, recorded_at)
+                VALUES (?, ?, ?, ?, NULL)
+            """, (1, "Laser Welder", 75, "NORMAL"))
     # Insert a new reading with an automatic timestamp
     machines = [
         {
